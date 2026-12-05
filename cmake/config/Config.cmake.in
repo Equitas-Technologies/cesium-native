@@ -29,12 +29,12 @@ find_dependency(unofficial-sqlite3 CONFIG REQUIRED)
 find_dependency(WebP CONFIG REQUIRED)
 find_dependency(zlib-ng CONFIG REQUIRED)
 
-# asmjit should not be included with iOS builds as iOS doesn't support JIT compilation.
-if(NOT IOS AND NOT VCPKG_CMAKE_SYSTEM_NAME MATCHES "iOS")
+# Match the dependency graph used to build the installed targets.
+if(@CESIUM_BLEND2D_JIT@)
     find_dependency(asmjit CONFIG REQUIRED)
 endif()
 
-if(NOT CESIUM_DISABLE_CURL)
+if(NOT @CESIUM_DISABLE_CURL@)
     find_dependency(CURL REQUIRED)
 endif()
 

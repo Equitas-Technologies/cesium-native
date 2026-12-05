@@ -164,7 +164,7 @@ file(MAKE_DIRECTORY "${CESIUM_NATIVE_TEMP_DIR}")
 
 include(CTest)
 include(doctest)
-if(NOT CESIUM_TARGET_WASM)
-    # doctest_discover_tests can't handle the target being an html file, so we just avoid it on a wasm build
+if(NOT CESIUM_TARGET_WASM AND NOT CMAKE_SYSTEM_NAME STREQUAL "visionOS")
+    # Test discovery executes the target, which cannot run on the macOS host for visionOS.
     doctest_discover_tests(cesium-native-tests)
 endif()

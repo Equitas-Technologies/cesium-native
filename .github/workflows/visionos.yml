@@ -1,0 +1,50 @@
+name: visionOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.sdk }}
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: xros
+            platform: VISIONOS
+          - sdk: xrsimulator
+            platform: VISIONOSSIMULATOR
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Xcode and SDK
+        run: |
+          xcodebuild -version
+          test "$(xcrun --sdk ${{ matrix.sdk }} --show-sdk-version)" = 27.2
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_SYSTEM_NAME=visionOS \
+            -DCMAKE_OSX_SYSROOT=${{ matrix.sdk }} \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=1.0 \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/cesium-native-${{ matrix.sdk }}"
+          cmake --build build --parallel
+          cmake --install build
+      - name: Verify linked executable targets the chosen SDK
+        run: |
+          executable=build/CesiumNativeTests/cesium-native-tests.app/cesium-native-tests
+          test "$(xcrun lipo -archs "$executable")" = arm64
+          xcrun vtool -show-build "$executable" | tee "$RUNNER_TEMP/macho-platform.txt"
+          awk -v expected=${{ matrix.platform }} '
+            $1 == "platform" { platform = $2 }
+            $1 == "minos" { minos = $2 }
+            $1 == "sdk" { sdk = $2 }
+            END { exit !(platform == expected && minos == "1.0" && sdk == "27.2") }
+          ' "$RUNNER_TEMP/macho-platform.txt"

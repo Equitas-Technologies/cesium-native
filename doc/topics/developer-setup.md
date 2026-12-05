@@ -16,6 +16,7 @@ This guide contains the basic setup information for developers looking to work w
 - [Clone the Repo](#clone-the-repo)
 - [Compiling Cesium Native](#compiling-cesium-native)
   - [Compile from command line](#compile-from-command-line)
+  - [Cross-compile for visionOS](#cross-compile-for-visionos)
   - [Compile from Visual Studio Code](#compile-from-visual-studio-code)
   - [Compile with any Visual Studio version using CMake generated projects](#compile-with-any-visual-studio-version-using-cmake-generated-projects)
 - [Generate Documentation](#generate-documentation)
@@ -110,6 +111,36 @@ cmake --build build --config Debug
 cmake --build build --config Release
 ```
 
+
+### Cross-compile for visionOS
+
+Use Apple silicon, Xcode 27.2 with both visionOS SDKs installed, and CMake
+3.28 or newer. Set `DEVELOPER_DIR` to the Xcode installation if `xcode-select`
+points elsewhere. The SDK version and minimum supported OS are independent.
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+xcodebuild -version
+for sdk in xros xrsimulator; do
+    xcrun --sdk "$sdk" --show-sdk-version
+    cmake -S . -B "build-$sdk" \
+        -DCMAKE_SYSTEM_NAME=visionOS \
+        -DCMAKE_OSX_SYSROOT="$sdk" \
+        -DCMAKE_OSX_ARCHITECTURES=arm64 \
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=1.0 \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX="$PWD/install-$sdk"
+    cmake --build "build-$sdk" --parallel
+    cmake --install "build-$sdk"
+done
+```
+
+The default dependency setup uses separate vcpkg triplets for the device and
+simulator. Both produce ARM64 libraries, but their Mach-O platforms differ.
+Keep their build and install directories separate. To inspect an archive, use
+`xcrun otool -l <archive>` and check `LC_BUILD_VERSION` for the platform and SDK.
+The native test target can be cross-linked, but CTest discovery does not run
+visionOS executables on the macOS host.
 
 ### Compile from Visual Studio Code
 

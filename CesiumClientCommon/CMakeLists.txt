@@ -42,7 +42,7 @@ target_link_libraries(CesiumClientCommon
         CesiumAsync
         CesiumUtility
     PRIVATE
-        picosha2::picosha2
+        $<BUILD_INTERFACE:picosha2::picosha2>
         modp_b64::modp_b64
         OpenSSL::Crypto
 )
@@ -52,4 +52,9 @@ if (NOT CESIUM_TARGET_WASM)
         PRIVATE
             httplib::httplib
     )
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "visionOS")
+    # cpp-httplib uses CFHost for DNS resolution on Apple platforms.
+    target_link_libraries(CesiumClientCommon PRIVATE "-framework CFNetwork" "-framework CoreFoundation")
 endif()

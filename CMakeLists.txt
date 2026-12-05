@@ -109,6 +109,10 @@ if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/extern/vcpkg/ports")
     list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/extern/vcpkg/ports")
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "visionOS")
+    list(APPEND VCPKG_OVERLAY_PORTS "${CMAKE_CURRENT_SOURCE_DIR}/extern/vcpkg/visionos-ports")
+endif()
+
 message(STATUS "VCPKG_OVERLAY_PORTS ${VCPKG_OVERLAY_PORTS}")
 
 if (NOT VCPKG_OVERLAY_TRIPLETS)
@@ -141,8 +145,14 @@ if(NOT CESIUM_DISABLE_SPZ)
     list(APPEND PACKAGES_PRIVATE spz zlib)
 endif()
 
-# asmjit needed by blend2d on non-iOS platforms (iOS and Wasm don't support JIT)
-if(NOT CESIUM_TARGET_WASM AND NOT IOS AND NOT VCPKG_CMAKE_SYSTEM_NAME MATCHES "iOS")
+set(CESIUM_BLEND2D_JIT ON)
+if(CESIUM_TARGET_WASM OR IOS OR CMAKE_SYSTEM_NAME MATCHES "^(iOS|visionOS)$"
+   OR VCPKG_CMAKE_SYSTEM_NAME MATCHES "^(iOS|visionOS)$")
+    set(CESIUM_BLEND2D_JIT OFF)
+endif()
+
+# asmjit needed by blend2d on platforms with JIT support
+if(CESIUM_BLEND2D_JIT)
     list(APPEND PACKAGES_PRIVATE blend2d asmjit)
 else()
     # Use [core] feature to disable default jit feature.
@@ -417,8 +427,8 @@ find_package(unofficial-sqlite3 CONFIG REQUIRED)
 find_package(WebP CONFIG REQUIRED)
 find_package(zlib-ng CONFIG REQUIRED)
 
-# asmjit should not be included with iOS or Wasm builds as they don't support JIT compilation.
-if(NOT CESIUM_TARGET_WASM AND NOT IOS AND NOT VCPKG_CMAKE_SYSTEM_NAME MATCHES "iOS")
+# asmjit should not be included with iOS, visionOS or Wasm builds as they don't support JIT compilation.
+if(CESIUM_BLEND2D_JIT)
     find_package(asmjit CONFIG REQUIRED)
 endif()
 

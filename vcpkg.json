@@ -42,13 +42,13 @@
       "features": [
         {
           "name": "jit",
-          "platform": "!ios&!wasm32"
+          "platform": "!ios&!visionos&!wasm32"
         }
       ]
     },
     {
       "name": "asmjit",
-      "platform": "!ios&!wasm32"
+      "platform": "!ios&!visionos&!wasm32"
     }
   ],
   "features": {
