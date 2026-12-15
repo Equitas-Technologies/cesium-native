@@ -242,6 +242,16 @@ endif()
 message(STATUS "PACKAGE_BASE_DIR ${PACKAGE_BASE_DIR}")
 message(STATUS "PACKAGE_BUILD_DIR ${PACKAGE_BUILD_DIR}")
 
+# Release-only vcpkg builds (VCPKG_BUILD_TYPE release) have no debug/lib, so a
+# Debug build installs the release libraries it already linked against.
+function(cesium_package_lib_dir OUT PACKAGE_DIR)
+    if(EXISTS "${PACKAGE_DIR}/debug/lib")
+        set(${OUT} "$<IF:$<CONFIG:Debug>,${PACKAGE_DIR}/debug/lib/,${PACKAGE_DIR}/lib/>" PARENT_SCOPE)
+    else()
+        set(${OUT} "${PACKAGE_DIR}/lib/" PARENT_SCOPE)
+    endif()
+endfunction()
+
 
 option(CESIUM_INSTALL_STATIC_LIBS "Whether to install the static libraries of cesium-native and its dependencies." ON)
 option(CESIUM_INSTALL_HEADERS "Whether to install the header files of cesium-native and its public dependencies." ON)
@@ -271,8 +281,9 @@ if(CESIUM_INSTALL_STATIC_LIBS OR CESIUM_INSTALL_HEADERS AND EZVCPKG_PACKAGES_DIR
         endif()
 
         if (CESIUM_INSTALL_STATIC_LIBS AND NOT PACKAGE IN_LIST CESIUM_EXCLUDE_INSTALL_STATIC_LIBS AND EXISTS ${PACKAGE_DIR}/lib)
+            cesium_package_lib_dir(PACKAGE_LIB_DIR "${PACKAGE_DIR}")
             install(
-                DIRECTORY $<IF:$<CONFIG:Debug>,${PACKAGE_DIR}/debug/lib/,${PACKAGE_DIR}/lib/>
+                DIRECTORY ${PACKAGE_LIB_DIR}
                 DESTINATION ${CMAKE_INSTALL_LIBDIR}
             )
         endif()
@@ -285,8 +296,9 @@ if(CESIUM_INSTALL_STATIC_LIBS AND NOT VCPKG_MANIFEST_MODE)
         set(PACKAGE_DIR "${PACKAGE_BASE_DIR}/${PACKAGE}_${VCPKG_TRIPLET}")
         message(DEBUG "PACKAGE_DIR ${PACKAGE_DIR}")
         if (NOT PACKAGE IN_LIST CESIUM_EXCLUDE_INSTALL_STATIC_LIBS AND EXISTS ${PACKAGE_DIR}/lib)
+            cesium_package_lib_dir(PACKAGE_LIB_DIR "${PACKAGE_DIR}")
             install(
-                DIRECTORY $<IF:$<CONFIG:Debug>,${PACKAGE_DIR}/debug/lib/,${PACKAGE_DIR}/lib/>
+                DIRECTORY ${PACKAGE_LIB_DIR}
                 DESTINATION ${CMAKE_INSTALL_LIBDIR}
             )
         endif()
