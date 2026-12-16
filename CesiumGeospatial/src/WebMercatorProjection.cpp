@@ -12,17 +12,6 @@
 
 namespace CesiumGeospatial {
 
-/*static*/ const double WebMercatorProjection::MAXIMUM_LATITUDE =
-    WebMercatorProjection::mercatorAngleToGeodeticLatitude(
-        CesiumUtility::Math::OnePi);
-
-/*static*/ const GlobeRectangle WebMercatorProjection::MAXIMUM_GLOBE_RECTANGLE =
-    GlobeRectangle(
-        -CesiumUtility::Math::OnePi,
-        -MAXIMUM_LATITUDE,
-        CesiumUtility::Math::OnePi,
-        MAXIMUM_LATITUDE);
-
 WebMercatorProjection::WebMercatorProjection(
     const Ellipsoid& ellipsoid) noexcept
     : _ellipsoid(ellipsoid),

@@ -3,6 +3,7 @@
 #include <CesiumGeospatial/Ellipsoid.h>
 #include <CesiumGeospatial/GlobeRectangle.h>
 #include <CesiumGeospatial/Library.h>
+#include <CesiumUtility/Math.h>
 
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -34,17 +35,25 @@ public:
    * used by Google Maps, Bing Maps, and Esri, is that it makes the projection
    * square.  That is, the rectangle is equal in the X and Y directions.
    *
-   * The constant value is computed by calling:
+   * The value is the result of calling:
    *    `CesiumGeospatial::WebMercatorProjection::mercatorAngleToGeodeticLatitude(CesiumUtility::Math::OnePi)`
+   *
+   * It is a literal, rather than computed when the library is loaded, so that
+   * it can be used during the static initialization of other translation
+   * units.
    */
-  static const double MAXIMUM_LATITUDE;
+  static constexpr double MAXIMUM_LATITUDE = 1.4844222297453322;
 
   /**
    * @brief The maximum bounding rectangle of the Web Mercator projection,
    * ranging from -PI to PI radians longitude and
    * from -MAXIMUM_LATITUDE to +MAXIMUM_LATITUDE.
    */
-  static const GlobeRectangle MAXIMUM_GLOBE_RECTANGLE;
+  static constexpr GlobeRectangle MAXIMUM_GLOBE_RECTANGLE = GlobeRectangle(
+      -CesiumUtility::Math::OnePi,
+      -MAXIMUM_LATITUDE,
+      CesiumUtility::Math::OnePi,
+      MAXIMUM_LATITUDE);
 
   /**
    * @brief Computes the maximum rectangle that can be covered with this

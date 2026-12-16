@@ -5,6 +5,7 @@
 ##### Additions :tada:
 
 - Added an overload of `TextureView::sampleNearestPixel` that writes the sampled bytes into a caller-provided buffer instead of allocating a vector. `FeatureIdTextureView::getFeatureID` and `PropertyTexturePropertyView::getRaw` now use it, so they no longer allocate for every sample.
+- `WebMercatorProjection::MAXIMUM_LATITUDE` and `WebMercatorProjection::MAXIMUM_GLOBE_RECTANGLE` are now `constexpr`, like `GeographicProjection::MAXIMUM_GLOBE_RECTANGLE`. Previously they were computed when the library was loaded, so code in other translation units that read them during its own static initialization could see zero.
 
 ##### Fixes :wrench:
 
