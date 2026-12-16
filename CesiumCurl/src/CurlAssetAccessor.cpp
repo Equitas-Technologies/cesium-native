@@ -356,7 +356,7 @@ curl_slist* setCommonOptions(
   // curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
   curl_slist* list = nullptr;
   for (const auto& header : headers) {
-    std::string fullHeader = header.first + ":" + header.second;
+    std::string fullHeader = fmt::format("{}:{}", header.first, header.second);
     list = curl_slist_append(list, fullHeader.c_str());
   }
   if (list) {

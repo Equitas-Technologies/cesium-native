@@ -20,6 +20,7 @@
 #include <CesiumUtility/IntrusivePointer.h>
 #include <CesiumUtility/Uri.h>
 
+#include <fmt/format.h>
 #include <glm/common.hpp>
 #include <nonstd/expected.hpp>
 #include <tinyxml2.h>
@@ -145,8 +146,12 @@ protected:
       const TileMapServiceTileset& tileset = _tileSets[level];
       std::string url = CesiumUtility::Uri::resolve(
           this->_url,
-          tileset.url + "/" + std::to_string(tileID.x) + "/" +
-              std::to_string(tileID.y) + this->_fileExtension,
+          fmt::format(
+              "{}/{}/{}{}",
+              tileset.url,
+              tileID.x,
+              tileID.y,
+              this->_fileExtension),
           true);
       return this->loadTileImageFromUrl(
           url,
