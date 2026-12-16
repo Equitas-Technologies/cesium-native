@@ -14,7 +14,12 @@ using namespace CesiumUtility;
 
 namespace CesiumGeospatial {
 
-const Ellipsoid Ellipsoid::WGS84(6378137.0, 6378137.0, 6356752.3142451793);
+// constinit guarantees that WGS84 is initialized at compile time, so it can be
+// used during the static initialization of other translation units. This
+// relies on GLM's constexpr support, which GLM disables when its SIMD code
+// paths are enabled; see configure_cesium_library.cmake.
+constinit const Ellipsoid
+    Ellipsoid::WGS84(6378137.0, 6378137.0, 6356752.3142451793);
 const Ellipsoid Ellipsoid::UNIT_SPHERE(1.0, 1.0, 1.0);
 
 glm::dvec3

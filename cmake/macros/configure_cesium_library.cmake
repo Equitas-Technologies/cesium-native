@@ -37,7 +37,12 @@ function(configure_cesium_library targetName)
     target_compile_definitions(
         ${targetName} 
         PUBLIC 
-            GLM_FORCE_INTRINSICS # Force SIMD code paths
+            # Allow SIMD code paths. GLM only uses them when GLM_FORCE_XYZW_ONLY
+            # is not defined, and then disables its constexpr support, which
+            # Ellipsoid, Rectangle and others rely on. So in practice SIMD is
+            # off whenever CESIUM_GLM_STRICT_ENABLED is on (the default), and
+            # builds with it off do not compile.
+            GLM_FORCE_INTRINSICS
             GLM_ENABLE_EXPERIMENTAL # Allow use of experimental extensions
     )
 
