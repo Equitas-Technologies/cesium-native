@@ -27,11 +27,13 @@ TileLoadRequester::TileLoadRequester(const TileLoadRequester& /*rhs*/) noexcept
 }
 
 TileLoadRequester::TileLoadRequester(TileLoadRequester&& rhs) noexcept
-    : _pTilesetContentManager(std::move(rhs._pTilesetContentManager)) {
-  CESIUM_ASSERT(rhs._pTilesetContentManager == nullptr);
-  if (this->_pTilesetContentManager) {
-    this->_pTilesetContentManager->registerTileRequester(*this);
-    this->_pTilesetContentManager->unregisterTileRequester(rhs);
+    : _pTilesetContentManager(nullptr) {
+  // Register this instance before unregistering rhs. Taking rhs's manager
+  // pointer first would make registerTileRequester treat this instance as
+  // already registered, so it would never be added to the manager's list.
+  if (rhs._pTilesetContentManager) {
+    rhs._pTilesetContentManager->registerTileRequester(*this);
+    rhs.unregister();
   }
 }
 

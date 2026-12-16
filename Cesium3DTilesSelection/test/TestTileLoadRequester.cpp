@@ -149,6 +149,30 @@ TEST_CASE("TileLoadRequester") {
       pTileset->loadTiles();
       CHECK(pToLoad->getState() == TileLoadState::Done);
     }
+
+    SUBCASE("a move-constructed requester takes over the registration") {
+      TestTileLoadRequester original;
+      pTileset->registerLoadRequester(original);
+      REQUIRE(original.isRegistered());
+
+      TestTileLoadRequester moved(std::move(original));
+      CHECK(moved.isRegistered());
+      // Checking the moved-from state is the point of this test.
+      // NOLINTNEXTLINE(bugprone-use-after-move)
+      CHECK(!original.isRegistered());
+
+      // The moved-to requester's tiles must actually be loaded, which only
+      // happens if it is in the tileset's list of requesters.
+      const Tile* pToLoad = &pRoot->getChildren()[1];
+      CHECK(pToLoad->getState() == TileLoadState::Unloaded);
+      moved.setWorkerThreadQueue({pToLoad});
+      pTileset->loadTiles();
+      CHECK(pToLoad->getState() == TileLoadState::ContentLoading);
+
+      while (pToLoad->getState() == TileLoadState::ContentLoading) {
+        externals.asyncSystem.dispatchMainThreadTasks();
+      }
+    }
   }
 
   SUBCASE("with a simple flat tileset") {
