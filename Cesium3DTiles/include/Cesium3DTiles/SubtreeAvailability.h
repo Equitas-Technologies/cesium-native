@@ -43,7 +43,7 @@ public:
   static CesiumUtility::Result<SubtreeAvailability> fromSubtree(
       ImplicitTileSubdivisionScheme subdivisionScheme,
       uint32_t levelsInSubtree,
-      CesiumTilesetJson::Subtree&& subtree) noexcept;
+      CesiumTilesetJson::Subtree&& subtree);
 
   /**
    * @brief Creates an instance from a @ref CesiumGltf::Model containing the
@@ -57,7 +57,7 @@ public:
   static CesiumUtility::Result<SubtreeAvailability> fromGltf(
       ImplicitTileSubdivisionScheme subdivisionScheme,
       uint32_t levelsInSubtree,
-      CesiumGltf::Model&& model) noexcept;
+      CesiumGltf::Model&& model);
 
   /**
    * @brief Creates an empty instance with the specified tile availability. All
@@ -71,7 +71,7 @@ public:
   static CesiumUtility::Result<SubtreeAvailability> createEmpty(
       ImplicitTileSubdivisionScheme subdivisionScheme,
       uint32_t levelsInSubtree,
-      bool setTilesAvailable) noexcept;
+      bool setTilesAvailable);
 
   /**
    * @brief Asynchronously loads a subtree from a URL. The resource
@@ -200,7 +200,7 @@ public:
   void setTileAvailable(
       const CesiumGeometry::QuadtreeTileID& subtreeId,
       const CesiumGeometry::QuadtreeTileID& tileId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of a given tile in the octree.
@@ -212,7 +212,7 @@ public:
   void setTileAvailable(
       const CesiumGeometry::OctreeTileID& subtreeId,
       const CesiumGeometry::OctreeTileID& tileId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of a given tile in the subtree.
@@ -227,7 +227,7 @@ public:
   void setTileAvailable(
       uint32_t relativeTileLevel,
       uint64_t relativeTileMortonId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Determines if content for a given tile in the quadtree is available.
@@ -275,7 +275,7 @@ public:
   void setContentAvailable(
       const CesiumGeometry::QuadtreeTileID& subtreeId,
       const CesiumGeometry::QuadtreeTileID& tileId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of the content for a given tile in the
@@ -288,7 +288,7 @@ public:
   void setContentAvailable(
       const CesiumGeometry::OctreeTileID& subtreeId,
       const CesiumGeometry::OctreeTileID& tileId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of the content for a given tile in the
@@ -304,7 +304,7 @@ public:
   void setContentAvailable(
       uint32_t relativeTileLevel,
       uint64_t relativeTileMortonId,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Determines if the subtree rooted at the given tile is available.
@@ -364,7 +364,7 @@ public:
   void setSubtreeAvailable(
       const CesiumGeometry::QuadtreeTileID& thisSubtreeID,
       const CesiumGeometry::QuadtreeTileID& setSubtreeID,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of the child octree rooted at the given
@@ -381,7 +381,7 @@ public:
   void setSubtreeAvailable(
       const CesiumGeometry::OctreeTileID& thisSubtreeID,
       const CesiumGeometry::OctreeTileID& setSubtreeID,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   /**
    * @brief Sets the availability state of the child subtree rooted at the given
@@ -395,9 +395,7 @@ public:
    * @ref ImplicitTilingUtilities::computeRelativeMortonIndex.
    * @param isAvailable The new availability state.
    */
-  void setSubtreeAvailable(
-      uint64_t relativeSubtreeMortonId,
-      bool isAvailable) noexcept;
+  void setSubtreeAvailable(uint64_t relativeSubtreeMortonId, bool isAvailable);
 
   /**
    * Gets the @ref CesiumGltf::Model representation of the subtree that this
@@ -415,7 +413,7 @@ private:
       uint64_t relativeTileMortonId,
       AvailabilityView& availabilityView,
       CesiumGltf::Availability& availability,
-      bool isAvailable) noexcept;
+      bool isAvailable);
 
   bool isAvailableUsingBufferView(
       uint64_t numOfTilesFromRootToParentLevel,

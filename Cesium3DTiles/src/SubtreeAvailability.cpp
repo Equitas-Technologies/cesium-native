@@ -44,7 +44,7 @@ namespace Cesium3DTiles {
 SubtreeAvailability::fromSubtree(
     ImplicitTileSubdivisionScheme subdivisionScheme,
     uint32_t levelsInSubtree,
-    CesiumTilesetJson::Subtree&& subtree) noexcept {
+    CesiumTilesetJson::Subtree&& subtree) {
   CesiumUtility::Result<CesiumGltf::Model> maybeModel =
       SubtreeInterop::convertToGltfModel(std::move(subtree));
 
@@ -115,7 +115,7 @@ parseAvailabilityView(
 SubtreeAvailability::fromGltf(
     ImplicitTileSubdivisionScheme subdivisionScheme,
     uint32_t levelsInSubtree,
-    CesiumGltf::Model&& model) noexcept {
+    CesiumGltf::Model&& model) {
   const auto* pSubtreeExtension =
       model.getExtension<CesiumGltf::Extension3dTilesSubtree>();
   if (!pSubtreeExtension) {
@@ -182,7 +182,7 @@ SubtreeAvailability::fromGltf(
 SubtreeAvailability::createEmpty(
     ImplicitTileSubdivisionScheme subdivisionScheme,
     uint32_t levelsInSubtree,
-    bool setTilesAvailable) noexcept {
+    bool setTilesAvailable) {
   CesiumTilesetJson::Subtree subtree;
   subtree.tileAvailability.constant =
       setTilesAvailable
@@ -448,7 +448,7 @@ bool SubtreeAvailability::isTileAvailable(
 void SubtreeAvailability::setTileAvailable(
     const CesiumGeometry::QuadtreeTileID& subtreeId,
     const CesiumGeometry::QuadtreeTileID& tileId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   uint64_t relativeTileMortonIdx =
       ImplicitTilingUtilities::computeRelativeMortonIndex(subtreeId, tileId);
   this->setTileAvailable(
@@ -460,7 +460,7 @@ void SubtreeAvailability::setTileAvailable(
 void SubtreeAvailability::setTileAvailable(
     const CesiumGeometry::OctreeTileID& subtreeId,
     const CesiumGeometry::OctreeTileID& tileId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   uint64_t relativeTileMortonIdx =
       ImplicitTilingUtilities::computeRelativeMortonIndex(subtreeId, tileId);
   this->setTileAvailable(
@@ -472,7 +472,7 @@ void SubtreeAvailability::setTileAvailable(
 void SubtreeAvailability::setTileAvailable(
     uint32_t relativeTileLevel,
     uint64_t relativeTileMortonId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   this->setAvailable(
       relativeTileLevel,
       relativeTileMortonId,
@@ -513,7 +513,7 @@ bool SubtreeAvailability::isContentAvailable(
 void SubtreeAvailability::setContentAvailable(
     const CesiumGeometry::QuadtreeTileID& subtreeId,
     const CesiumGeometry::QuadtreeTileID& tileId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   uint64_t relativeTileMortonIdx =
       ImplicitTilingUtilities::computeRelativeMortonIndex(subtreeId, tileId);
   this->setContentAvailable(
@@ -525,7 +525,7 @@ void SubtreeAvailability::setContentAvailable(
 void SubtreeAvailability::setContentAvailable(
     const CesiumGeometry::OctreeTileID& subtreeId,
     const CesiumGeometry::OctreeTileID& tileId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   uint64_t relativeTileMortonIdx =
       ImplicitTilingUtilities::computeRelativeMortonIndex(subtreeId, tileId);
   this->setContentAvailable(
@@ -537,7 +537,7 @@ void SubtreeAvailability::setContentAvailable(
 void SubtreeAvailability::setContentAvailable(
     uint32_t relativeTileLevel,
     uint64_t relativeTileMortonId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   CESIUM_ASSERT(this->_pSubtree->contentAvailability);
   this->setAvailable(
       relativeTileLevel,
@@ -579,7 +579,7 @@ bool SubtreeAvailability::isSubtreeAvailable(
 
 void SubtreeAvailability::setSubtreeAvailable(
     uint64_t relativeSubtreeMortonId,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   const SubtreeConstantAvailability* pConstantAvailability =
       std::get_if<SubtreeConstantAvailability>(&this->_subtreeAvailability);
   if (pConstantAvailability) {
@@ -608,7 +608,7 @@ void SubtreeAvailability::setSubtreeAvailable(
 void SubtreeAvailability::setSubtreeAvailable(
     const CesiumGeometry::QuadtreeTileID& thisSubtreeID,
     const CesiumGeometry::QuadtreeTileID& setSubtreeID,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   this->setSubtreeAvailable(
       ImplicitTilingUtilities::computeRelativeMortonIndex(
           thisSubtreeID,
@@ -619,7 +619,7 @@ void SubtreeAvailability::setSubtreeAvailable(
 void SubtreeAvailability::setSubtreeAvailable(
     const CesiumGeometry::OctreeTileID& thisSubtreeID,
     const CesiumGeometry::OctreeTileID& setSubtreeID,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   this->setSubtreeAvailable(
       ImplicitTilingUtilities::computeRelativeMortonIndex(
           thisSubtreeID,
@@ -657,7 +657,7 @@ void SubtreeAvailability::setAvailable(
     uint64_t relativeTileMortonId,
     AvailabilityView& availabilityView,
     CesiumGltf::Availability& availability,
-    bool isAvailable) noexcept {
+    bool isAvailable) {
   const SubtreeConstantAvailability* pConstantAvailability =
       std::get_if<SubtreeConstantAvailability>(&availabilityView);
   if (pConstantAvailability) {
