@@ -2,29 +2,45 @@
 
 #include <rapidjson/document.h>
 
+#include <array>
 #include <cstddef>
 #include <span>
 #include <string>
-#include <unordered_map>
+#include <string_view>
 
 namespace Cesium3DTiles {
-/*static*/ std::unordered_map<std::string, FileFormat::Type>
-    FileFormat::_magicToType{
-        {"glTF", FileFormat::Type::GltfBinary},
-        {"b3dm", FileFormat::Type::Batched3dModel},
-        {"cmpt", FileFormat::Type::Composite},
-        {"i3dm", FileFormat::Type::Instanced3DModel},
-        {"pnts", FileFormat::Type::PointCloud},
-        {"subt", FileFormat::Type::SubtreeBinary}};
+namespace {
 
-/*static*/ std::unordered_map<FileFormat::Type, std::string>
-    FileFormat::_typeToMagic{
-        {FileFormat::Type::GltfBinary, "glTF"},
-        {FileFormat::Type::Batched3dModel, "b3dm"},
-        {FileFormat::Type::Composite, "cmpt"},
-        {FileFormat::Type::Instanced3DModel, "i3dm"},
-        {FileFormat::Type::PointCloud, "pnts"},
-        {FileFormat::Type::SubtreeBinary, "subt"}};
+struct MagicAndType {
+  std::string_view magic;
+  FileFormat::Type type;
+};
+
+// The binary formats and their four-byte magic. With so few entries, a linear
+// search is faster than hashing, and the table needs no initialization when
+// the library is loaded.
+constexpr std::array<MagicAndType, 6> magicAndTypes{{
+    {"glTF", FileFormat::Type::GltfBinary},
+    {"b3dm", FileFormat::Type::Batched3dModel},
+    {"cmpt", FileFormat::Type::Composite},
+    {"i3dm", FileFormat::Type::Instanced3DModel},
+    {"pnts", FileFormat::Type::PointCloud},
+    {"subt", FileFormat::Type::SubtreeBinary},
+}};
+
+constexpr FileFormat::Type typeFromMagic(std::string_view magic) noexcept {
+  for (const MagicAndType& entry : magicAndTypes) {
+    if (entry.magic == magic) {
+      return entry.type;
+    }
+  }
+  return FileFormat::Type::Unknown;
+}
+
+static_assert(typeFromMagic("b3dm") == FileFormat::Type::Batched3dModel);
+static_assert(typeFromMagic("abcd") == FileFormat::Type::Unknown);
+
+} // namespace
 
 /*static*/ std::string
 FileFormat::getMagic(const std::span<const std::byte>& data, size_t length) {
@@ -35,14 +51,17 @@ FileFormat::getMagic(const std::span<const std::byte>& data, size_t length) {
 }
 
 /*static*/ std::string FileFormat::getMagicForType(Type type) {
-  auto magicIt = _typeToMagic.find(type);
-  return magicIt != _typeToMagic.end() ? magicIt->second : std::string();
+  for (const MagicAndType& entry : magicAndTypes) {
+    if (entry.type == type) {
+      return std::string(entry.magic);
+    }
+  }
+  return std::string();
 }
 
 /*static*/ FileFormat::Type
 FileFormat::getTypeFromMagic(const std::string& magic) {
-  auto typeIt = _magicToType.find(magic);
-  return typeIt != _magicToType.end() ? typeIt->second : Type::Unknown;
+  return typeFromMagic(magic);
 }
 
 /*static*/ FileFormat::Type
@@ -80,7 +99,13 @@ FileFormat::getBestFittingFormat(const rapidjson::Document& document) {
 
 /*static*/ FileFormat::Type
 FileFormat::getBestFittingFormat(const std::span<const std::byte>& data) {
-  return getTypeFromMagic(getMagic(data));
+  constexpr size_t magicLength = 4;
+  if (data.size() < magicLength) {
+    return Type::Unknown;
+  }
+  return typeFromMagic(std::string_view(
+      reinterpret_cast<const char*>(data.data()),
+      magicLength));
 }
 
 } // namespace Cesium3DTiles

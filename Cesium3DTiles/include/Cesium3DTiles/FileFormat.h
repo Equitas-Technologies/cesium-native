@@ -7,7 +7,6 @@
 #include <cstddef>
 #include <span>
 #include <string>
-#include <unordered_map>
 
 namespace Cesium3DTiles {
 
@@ -132,10 +131,6 @@ public:
    */
   static CESIUM3DTILES_API Type
   getBestFittingFormat(const std::span<const std::byte>& data);
-
-private:
-  static std::unordered_map<std::string, Type> _magicToType;
-  static std::unordered_map<Type, std::string> _typeToMagic;
 };
 
 } // namespace Cesium3DTiles
