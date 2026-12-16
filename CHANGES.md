@@ -2,6 +2,10 @@
 
 ### ? - ?
 
+##### Additions :tada:
+
+- Added an overload of `TextureView::sampleNearestPixel` that writes the sampled bytes into a caller-provided buffer instead of allocating a vector. `FeatureIdTextureView::getFeatureID` and `PropertyTexturePropertyView::getRaw` now use it, so they no longer allocate for every sample.
+
 ##### Fixes :wrench:
 
 - Fixed a crash that occurred when the same `GeoJsonDocumentRasterOverlay` was attached to a tileset multiple times.

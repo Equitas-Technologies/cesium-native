@@ -6,6 +6,7 @@
 #include <CesiumImage/ImageAsset.h>
 #include <CesiumUtility/IntrusivePointer.h>
 
+#include <span>
 #include <vector>
 
 namespace CesiumGltf {
@@ -113,7 +114,7 @@ public:
   TextureView(
       const Model& model,
       const TextureInfo& textureInfo,
-      const TextureViewOptions& options = TextureViewOptions()) noexcept;
+      const TextureViewOptions& options = TextureViewOptions());
 
   /**
    * @brief Constructs a view of the texture specified by the given @ref Sampler
@@ -133,7 +134,7 @@ public:
       int64_t textureCoordinateSetIndex,
       const ExtensionKhrTextureTransform* pKhrTextureTransformExtension =
           nullptr,
-      const TextureViewOptions& options = TextureViewOptions()) noexcept;
+      const TextureViewOptions& options = TextureViewOptions());
 
   /**
    * @brief Get the status of this texture view.
@@ -205,11 +206,33 @@ public:
    * pixel filtering, returning the bytes as uint8_t values. A channels vector
    * must be supplied to specify how many image channels are needed, and in what
    * order the bytes should be retrieved.
+   *
+   * This allocates the returned vector on every call. To sample repeatedly
+   * without allocating, use the overload that writes into a caller's buffer.
    */
   std::vector<uint8_t> sampleNearestPixel(
       double u,
       double v,
-      const std::vector<int64_t>& channels) const noexcept;
+      const std::vector<int64_t>& channels) const;
+
+  /**
+   * @brief Samples the image at the specified texture coordinates using NEAREST
+   * pixel filtering, writing the bytes of the requested channels into
+   * `result`, in the order given by `channels`.
+   *
+   * At most `result.size()` channels are sampled, so `result` should have at
+   * least as many elements as `channels`.
+   *
+   * @param u The u texture coordinate.
+   * @param v The v texture coordinate.
+   * @param channels The image channels to sample, in order.
+   * @param result Receives one byte per sampled channel.
+   */
+  void sampleNearestPixel(
+      double u,
+      double v,
+      std::span<const int64_t> channels,
+      std::span<uint8_t> result) const noexcept;
 
 private:
   TextureViewStatus _textureViewStatus;

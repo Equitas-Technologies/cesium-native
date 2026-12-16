@@ -3,6 +3,7 @@
 #include <CesiumGltf/Model.h>
 #include <CesiumGltf/TextureView.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -16,7 +17,7 @@ FeatureIdTextureView::FeatureIdTextureView() noexcept
 FeatureIdTextureView::FeatureIdTextureView(
     const Model& model,
     const FeatureIdTexture& featureIdTexture,
-    const TextureViewOptions& options) noexcept
+    const TextureViewOptions& options)
     : TextureView(model, featureIdTexture, options),
       _status(FeatureIdTextureViewStatus::ErrorUninitialized),
       _channels() {
@@ -67,7 +68,9 @@ int64_t FeatureIdTextureView::getFeatureID(double u, double v) const noexcept {
     return -1;
   }
 
-  std::vector<uint8_t> sample = this->sampleNearestPixel(u, v, this->_channels);
+  // The constructor allows at most four channels.
+  std::array<uint8_t, 4> sample{};
+  this->sampleNearestPixel(u, v, this->_channels, sample);
 
   int64_t value = 0;
   int64_t bitOffset = 0;

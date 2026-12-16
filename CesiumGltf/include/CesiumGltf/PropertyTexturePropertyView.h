@@ -10,10 +10,12 @@
 #include <CesiumImage/ImageAsset.h>
 #include <CesiumUtility/Assert.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <optional>
+#include <span>
 
 namespace CesiumGltf {
 /**
@@ -335,7 +337,7 @@ public:
       const ClassProperty& classProperty,
       const Sampler& sampler,
       const CesiumImage::ImageAsset& image,
-      const TextureViewOptions& options = TextureViewOptions()) noexcept
+      const TextureViewOptions& options = TextureViewOptions())
       : PropertyView<ElementType, false>(classProperty, property),
         TextureView(
             sampler,
@@ -413,7 +415,7 @@ public:
       const CesiumGltf::Enum* pEnumDefinition,
       const Sampler& sampler,
       const CesiumImage::ImageAsset& image,
-      const TextureViewOptions& options = TextureViewOptions()) noexcept
+      const TextureViewOptions& options = TextureViewOptions())
       : PropertyView<ElementType, false>(
             classProperty,
             property,
@@ -536,11 +538,13 @@ public:
         this->_status == PropertyTexturePropertyViewStatus::Valid &&
         "Check the status() first to make sure view is valid");
 
-    std::vector<uint8_t> sample =
-        this->sampleNearestPixel(u, v, this->_channels);
+    // A valid property texture property has at most four channels.
+    std::array<uint8_t, 4> sample{};
+    this->sampleNearestPixel(u, v, this->_channels, sample);
 
-    return assembleValueFromChannels<ElementType>(
-        std::span(sample.data(), this->_channels.size()));
+    return assembleValueFromChannels<ElementType>(std::span(
+        sample.data(),
+        std::min(this->_channels.size(), sample.size())));
   }
 
   /**
@@ -651,7 +655,7 @@ public:
       const ClassProperty& classProperty,
       const Sampler& sampler,
       const CesiumImage::ImageAsset& image,
-      const TextureViewOptions& options = TextureViewOptions()) noexcept
+      const TextureViewOptions& options = TextureViewOptions())
       : PropertyView<ElementType, true>(classProperty, property),
         TextureView(
             sampler,
@@ -790,11 +794,13 @@ public:
         this->_status == PropertyTexturePropertyViewStatus::Valid &&
         "Check the status() first to make sure view is valid");
 
-    std::vector<uint8_t> sample =
-        this->sampleNearestPixel(u, v, this->_channels);
+    // A valid property texture property has at most four channels.
+    std::array<uint8_t, 4> sample{};
+    this->sampleNearestPixel(u, v, this->_channels, sample);
 
-    return assembleValueFromChannels<ElementType>(
-        std::span(sample.data(), this->_channels.size()));
+    return assembleValueFromChannels<ElementType>(std::span(
+        sample.data(),
+        std::min(this->_channels.size(), sample.size())));
   }
 
   /**

@@ -12,10 +12,12 @@
 #include <glm/common.hpp>
 #include <glm/ext/vector_double2.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vector>
 
 using namespace CesiumImage;
@@ -34,7 +36,7 @@ TextureView::TextureView() noexcept
 TextureView::TextureView(
     const Model& model,
     const TextureInfo& textureInfo,
-    const TextureViewOptions& options) noexcept
+    const TextureViewOptions& options)
     : _textureViewStatus(TextureViewStatus::ErrorUninitialized),
       _pSampler(nullptr),
       _pImage(nullptr),
@@ -98,7 +100,7 @@ TextureView::TextureView(
     const ImageAsset& image,
     int64_t textureCoordinateSetIndex,
     const ExtensionKhrTextureTransform* pKhrTextureTransformExtension,
-    const TextureViewOptions& options) noexcept
+    const TextureViewOptions& options)
     : _textureViewStatus(TextureViewStatus::ErrorUninitialized),
       _pSampler(&sampler),
       _pImage(new ImageAsset(image)),
@@ -120,8 +122,9 @@ TextureView::TextureView(
   }
 
   if (options.makeImageCopy) {
-    this->_pImageCopy =
-        this->_pImage ? new ImageAsset(*this->_pImage) : nullptr;
+    // _pImage is already this view's own copy of the image, so share it rather
+    // than copying the pixels a second time.
+    this->_pImageCopy = this->_pImage;
   }
 
   this->_textureViewStatus = TextureViewStatus::Valid;
@@ -130,12 +133,23 @@ TextureView::TextureView(
 std::vector<uint8_t> TextureView::sampleNearestPixel(
     double u,
     double v,
-    const std::vector<int64_t>& channels) const noexcept {
-  CESIUM_ASSERT(this->_textureViewStatus == TextureViewStatus::Valid);
+    const std::vector<int64_t>& channels) const {
   std::vector<uint8_t> result(channels.size());
+  this->sampleNearestPixel(u, v, std::span(channels), std::span(result));
+  return result;
+}
 
-  if (channels.size() == 0) {
-    return result;
+void TextureView::sampleNearestPixel(
+    double u,
+    double v,
+    std::span<const int64_t> channels,
+    std::span<uint8_t> result) const noexcept {
+  CESIUM_ASSERT(this->_textureViewStatus == TextureViewStatus::Valid);
+  CESIUM_ASSERT(result.size() >= channels.size());
+  const size_t channelCount = std::min(channels.size(), result.size());
+
+  if (channelCount == 0) {
+    return;
   }
 
   if (this->_applyTextureTransform && this->_textureTransform) {
@@ -178,10 +192,8 @@ std::vector<uint8_t> TextureView::sampleNearestPixel(
   // changes this should account for additional pixel byte sizes.
   const uint8_t* pValue =
       reinterpret_cast<const uint8_t*>(image.pixelData.data() + pixelIndex);
-  for (size_t i = 0; i < result.size(); i++) {
+  for (size_t i = 0; i < channelCount; i++) {
     result[i] = *(pValue + channels[i]);
   }
-
-  return result;
 }
 } // namespace CesiumGltf
