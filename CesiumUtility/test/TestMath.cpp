@@ -2,6 +2,7 @@
 #include <CesiumUtility/Math.h>
 
 #include <doctest/doctest.h>
+#include <glm/ext/vector_double2.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/fwd.hpp>
 #include <glm/geometric.hpp>
@@ -45,6 +46,46 @@ TEST_CASE("Math::equalsEpsilon example") {
   CHECK(b == false);
   CHECK(c == true);
   CHECK(d == false);
+}
+
+TEST_CASE("Math::equalsEpsilon for vectors") {
+  SUBCASE("works with float vectors") {
+    const glm::vec3 a(1.0f, 2.0f, 3.0f);
+    CHECK(Math::equalsEpsilon(a, a + glm::vec3(1e-7f), Math::Epsilon6));
+    CHECK(!Math::equalsEpsilon(a, a + glm::vec3(1e-3f), Math::Epsilon6));
+    CHECK(Math::equalsEpsilon(
+        a,
+        a + glm::vec3(0.0f, 0.0f, 1e-7f),
+        Math::Epsilon6,
+        Math::Epsilon6));
+  }
+
+  SUBCASE("applies the absolute or relative tolerance per component") {
+    // x is only within the absolute tolerance and y is only within the
+    // relative tolerance. Each component passes one of the tests, so the
+    // vectors are equal, just as the scalar overload would say for each.
+    // x: a difference of 0.05 is within 0.1 absolute, but not 1% of 0.05.
+    // y: a difference of 5 is not within 0.1 absolute, but is within 1% of
+    // 1005.
+    const glm::dvec2 left(0.0, 1000.0);
+    const glm::dvec2 right(0.05, 1005.0);
+    const double relativeEpsilon = 1e-2;
+    const double absoluteEpsilon = 0.1;
+    REQUIRE(!Math::equalsEpsilon(left.x, right.x, relativeEpsilon, 0.0));
+    REQUIRE(!Math::equalsEpsilon(left.y, right.y, 0.0, absoluteEpsilon));
+    REQUIRE(
+        Math::equalsEpsilon(left.x, right.x, relativeEpsilon, absoluteEpsilon));
+    REQUIRE(
+        Math::equalsEpsilon(left.y, right.y, relativeEpsilon, absoluteEpsilon));
+    CHECK(Math::equalsEpsilon(left, right, relativeEpsilon, absoluteEpsilon));
+
+    // A component outside both tolerances still fails.
+    CHECK(!Math::equalsEpsilon(
+        left,
+        glm::dvec2(0.5, 1005.0),
+        relativeEpsilon,
+        absoluteEpsilon));
+  }
 }
 
 TEST_CASE("Math::convertLongitudeRange example") {

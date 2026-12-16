@@ -4,6 +4,7 @@
 
 #include <glm/gtc/epsilon.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/vector_relational.hpp>
 
 namespace CesiumUtility {
 
@@ -118,7 +119,9 @@ public:
       const glm::vec<L, T, Q>& a,
       const glm::vec<L, T, Q>& b,
       double relativeEpsilon) noexcept {
-    return relativeEpsilon * glm::max(glm::abs(a), glm::abs(b));
+    // Convert the epsilon to the component type, so that this also works for
+    // float vectors.
+    return static_cast<T>(relativeEpsilon) * glm::max(glm::abs(a), glm::abs(b));
   }
 
   /**
@@ -230,13 +233,13 @@ public:
       const glm::vec<L, T, Q>& right,
       double relativeEpsilon,
       double absoluteEpsilon) noexcept {
+    // Like the scalar overload, each component passes if it is within either
+    // the absolute or the relative tolerance.
     const glm::vec<L, T, Q> diff = glm::abs(left - right);
-    return glm::lessThanEqual(diff, glm::vec<L, T, Q>(absoluteEpsilon)) ==
-               glm::vec<L, bool, Q>(true) ||
-           glm::lessThanEqual(
-               diff,
-               relativeEpsilonToAbsolute(left, right, relativeEpsilon)) ==
-               glm::vec<L, bool, Q>(true);
+    const glm::vec<L, T, Q> tolerance = glm::max(
+        glm::vec<L, T, Q>(static_cast<T>(absoluteEpsilon)),
+        relativeEpsilonToAbsolute(left, right, relativeEpsilon));
+    return glm::all(glm::lessThanEqual(diff, tolerance));
   }
 
   /**
