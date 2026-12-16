@@ -92,7 +92,7 @@ public:
    *
    * @param pNode The node traversed.
    */
-  void beginNode(const TNodePointer& pNode) {
+  void beginNode(TRawNodePointer pNode) {
     int64_t currentTraversalIndex = int64_t(this->_currentTraversal.size());
     int64_t previousTraversalIndex = this->_previousTraversalNextNodeIndex;
 
@@ -100,7 +100,7 @@ public:
         size_t(previousTraversalIndex) < this->_previousTraversal.size()) {
       const TraversalData& previousData =
           this->_previousTraversal[size_t(previousTraversalIndex)];
-      if (previousData.pNode == pNode) {
+      if (std::to_address(previousData.pNode) == pNode) {
         ++this->_previousTraversalNextNodeIndex;
       } else {
         previousTraversalIndex = -1;
@@ -113,7 +113,10 @@ public:
         .previous = previousTraversalIndex,
         .current = currentTraversalIndex});
 
-    this->_currentTraversal.emplace_back(TraversalData{pNode, -1, TState()});
+    // The only owning pointer is the one stored here; callers pass a raw
+    // pointer so that no temporary owning pointer is created per node.
+    this->_currentTraversal.emplace_back(
+        TraversalData{TNodePointer(pNode), -1, TState()});
   }
 
   /**
@@ -194,12 +197,12 @@ public:
    *
    * @param pNode The node that is done being traversed.
    */
-  void finishNode([[maybe_unused]] const TNodePointer& pNode) {
+  void finishNode([[maybe_unused]] TRawNodePointer pNode) {
     // An assertion failure here indicates mismatched calls to beginNode /
     // finishNode.
     CESIUM_ASSERT(!this->_currentTraversal.empty());
     CESIUM_ASSERT(!this->_parentIndices.empty());
-    CESIUM_ASSERT(this->currentData().pNode == pNode);
+    CESIUM_ASSERT(std::to_address(this->currentData().pNode) == pNode);
 
     this->currentData().nextSiblingIndex =
         int64_t(this->_currentTraversal.size());

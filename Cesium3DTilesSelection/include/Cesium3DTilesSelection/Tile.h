@@ -726,6 +726,11 @@ private:
 
   mutable int32_t _referenceCount;
 
+  // The number of tiles in `_children` whose reference count is above zero.
+  // Kept so that checking whether this tile's content is referenced does not
+  // have to scan every child on each reference change.
+  mutable int32_t _referencedChildCount;
+
   friend class TilesetContentManager;
   friend class MockTilesetContentManagerTestFixture;
 

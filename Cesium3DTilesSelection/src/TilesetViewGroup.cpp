@@ -138,10 +138,13 @@ void TilesetViewGroup::startNewFrame(
 void TilesetViewGroup::finishFrame(
     const Tileset& tileset,
     const TilesetFrameState& /*frameState*/) {
-  std::sort(
+  // Only the highest-priority tasks are taken each frame (limited by free load
+  // slots and the main-thread time budget), so build heaps in O(n) instead of
+  // fully sorting. The front of each heap is the highest-priority task.
+  std::make_heap(
       this->_workerThreadLoadQueue.begin(),
       this->_workerThreadLoadQueue.end());
-  std::sort(
+  std::make_heap(
       this->_mainThreadLoadQueue.begin(),
       this->_mainThreadLoadQueue.end());
 
@@ -250,6 +253,9 @@ const Tile* TilesetViewGroup::getNextTileToLoadInWorkerThread() {
   if (this->_workerThreadLoadQueue.empty())
     return nullptr;
 
+  std::pop_heap(
+      this->_workerThreadLoadQueue.begin(),
+      this->_workerThreadLoadQueue.end());
   Tile* pResult = this->_workerThreadLoadQueue.back().pTile;
   this->_workerThreadLoadQueue.pop_back();
   return pResult;
@@ -264,6 +270,9 @@ const Tile* TilesetViewGroup::getNextTileToLoadInMainThread() {
   if (this->_mainThreadLoadQueue.empty())
     return nullptr;
 
+  std::pop_heap(
+      this->_mainThreadLoadQueue.begin(),
+      this->_mainThreadLoadQueue.end());
   Tile* pResult = this->_mainThreadLoadQueue.back().pTile;
   this->_mainThreadLoadQueue.pop_back();
   return pResult;

@@ -103,7 +103,8 @@ Tile::Tile(
       _loadState{loadState},
       _mightHaveLatentChildren{true},
       _rasterTiles(),
-      _referenceCount(0) {
+      _referenceCount(0),
+      _referencedChildCount(0) {
   if (this->hasReferencingContent()) {
     // Add a reference for the loaded content.
     this->addReference("Constructor with content");
@@ -127,7 +128,11 @@ Tile::Tile(Tile&& rhs) noexcept
       _mightHaveLatentChildren{rhs._mightHaveLatentChildren},
       _rasterTiles(std::move(rhs._rasterTiles)),
       _referenceCount(0),
+      _referencedChildCount(rhs._referencedChildCount),
       _group(rhs._group) {
+  // The children moved with the vector, so their count moves too.
+  rhs._referencedChildCount = 0;
+
   if (this->hasReferencingContent()) {
     this->addReference("Move constructor with content");
     rhs.releaseReference("RHS passed to move constructor");
@@ -148,6 +153,12 @@ void Tile::createChildTiles(std::vector<Tile>&& children) {
   }
 
   this->_children = std::move(children);
+  this->_referencedChildCount = 0;
+  for (Tile& tile : this->_children) {
+    if (tile.getReferenceCount() > 0) {
+      ++this->_referencedChildCount;
+    }
+  }
   for (Tile& tile : this->_children) {
     CESIUM_ASSERT(tile.getParent() == nullptr);
     tile.setParent(this);
@@ -345,6 +356,7 @@ void Tile::clearChildren() noexcept {
       this->_children.end(),
       [](const Tile& child) { return child.getReferenceCount() > 0; }));
   this->_children.clear();
+  this->_referencedChildCount = 0;
 }
 
 namespace {
@@ -362,19 +374,22 @@ namespace {
 //
 // This method subtracts out the references from (1) and (2), and returns true
 // if there are any references remaining from (3).
-bool isContentReferenced(const Tile& tile) {
-  int32_t referencesNotToThisTilesContent = 0;
+bool isContentReferenced(const Tile& tile, int32_t referencedChildCount) {
+  // References from (referenced) children to the parent. The count is kept
+  // up to date as children gain and lose their first reference; check it
+  // against a full scan in debug builds.
+  CESIUM_ASSERT(
+      referencedChildCount ==
+      std::count_if(
+          tile.getChildren().begin(),
+          tile.getChildren().end(),
+          [](const Tile& child) { return child.getReferenceCount() > 0; }));
+  int32_t referencesNotToThisTilesContent = referencedChildCount;
 
   // A reference to the current tile as a result of its content being loaded.
   // Content that is not (re-)loadable does not get a reference.
   if (tile.hasReferencingContent())
     ++referencesNotToThisTilesContent;
-
-  // References from a (referenced) child to the parent.
-  for (const Tile& child : tile.getChildren()) {
-    if (child.getReferenceCount() > 0)
-      ++referencesNotToThisTilesContent;
-  }
 
   // If there are any further references, other than the ones counted above,
   // it means there's some other reference to this Tile, and it should prevent
@@ -406,6 +421,7 @@ void Tile::addReference([[maybe_unused]] const char* reason) const noexcept {
           !this->_pParent->_children.empty() &&
           this >= &this->_pParent->_children.front() &&
           this <= &this->_pParent->_children.back());
+      ++this->_pParent->_referencedChildCount;
       this->_pParent->addReference("Parent of referenced tile");
     } else if (this->_pLoader && this->_pLoader->getOwner()) {
       // This is the root tile, or perhaps a tile that hasn't been added to
@@ -416,8 +432,8 @@ void Tile::addReference([[maybe_unused]] const char* reason) const noexcept {
 
   // If this reference indicates use of the content, mark this tile
   // "ineligible for content unloading" with the TilesetContentManager.
-  if (isContentReferenced(*this) && this->_pLoader &&
-      this->_pLoader->getOwner()) {
+  if (isContentReferenced(*this, this->_referencedChildCount) &&
+      this->_pLoader && this->_pLoader->getOwner()) {
     this->_pLoader->getOwner()->markTileIneligibleForContentUnloading(
         const_cast<Tile&>(*this));
   }
@@ -446,8 +462,8 @@ void Tile::releaseReference(
   // this tile as "eligible for content unloading" with the
   // TilesetContentManager. If the `Tileset` is already destroyed, this `Tile`'s
   // content will be unloaded immediately.
-  if (!isContentReferenced(*this) && this->_pLoader &&
-      this->_pLoader->getOwner()) {
+  if (!isContentReferenced(*this, this->_referencedChildCount) &&
+      this->_pLoader && this->_pLoader->getOwner()) {
     this->_pLoader->getOwner()->markTileEligibleForContentUnloading(
         const_cast<Tile&>(*this));
   }
@@ -462,6 +478,7 @@ void Tile::releaseReference(
           !this->_pParent->_children.empty() &&
           this >= &this->_pParent->_children.front() &&
           this <= &this->_pParent->_children.back());
+      --this->_pParent->_referencedChildCount;
       this->_pParent->releaseReference("Parent of unreferenced tile");
     } else if (this->_pLoader && this->_pLoader->getOwner()) {
       // This is the root tile, or perhaps hasn't been added to the main tree
