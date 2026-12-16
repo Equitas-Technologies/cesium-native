@@ -7,6 +7,7 @@
 - Fixed a crash that occurred when the same `GeoJsonDocumentRasterOverlay` was attached to a tileset multiple times.
 - Fixed a bug where, in SPZ files with spherical harmonics of degree 2 or 3, the lower-degree coefficients of every splat except the first were read from the wrong splat, resulting in noisy view-dependent colors.
 - `QuantizedMeshLoader` now rejects quantized-mesh tiles with out-of-range triangle or edge indices instead of reading and writing out of bounds. It also handles empty edges and guards against overflow in vertex and index counts.
+- `PropertyTablePropertyViewStatus::ErrorInvalidPropertyTable` had the same value as `PropertyViewStatus::ErrorInvalidEnum`, so the two could not be told apart. The `PropertyTablePropertyViewStatus` error codes now start at 15, and each code from `ErrorInvalidPropertyTable` onward is one higher than before.
 
 ### v0.67.0 - 2026-12-01
 

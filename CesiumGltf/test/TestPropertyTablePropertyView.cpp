@@ -39,6 +39,7 @@
 #include <cstddef>
 #include <cstring>
 #include <ostream>
+#include <set>
 #include <span>
 #include <string>
 #include <vector>
@@ -598,6 +599,49 @@ static void checkNormalizedFixedLengthArray(
   }
 }
 } // namespace
+
+TEST_CASE("PropertyTablePropertyViewStatus codes are all distinct") {
+  // A property table property view can report any of these, so no two may
+  // share a value. ErrorInvalidPropertyTable once shared 14 with
+  // ErrorInvalidEnum.
+  using Status = PropertyTablePropertyViewStatus;
+  const std::vector<PropertyViewStatusType> codes{
+      Status::Valid,
+      Status::EmptyPropertyWithDefault,
+      Status::ErrorNonexistentProperty,
+      Status::ErrorTypeMismatch,
+      Status::ErrorComponentTypeMismatch,
+      Status::ErrorArrayTypeMismatch,
+      Status::ErrorInvalidNormalization,
+      Status::ErrorNormalizationMismatch,
+      Status::ErrorInvalidOffset,
+      Status::ErrorInvalidScale,
+      Status::ErrorInvalidMax,
+      Status::ErrorInvalidMin,
+      Status::ErrorInvalidNoDataValue,
+      Status::ErrorInvalidDefaultValue,
+      Status::ErrorInvalidEnum,
+      Status::ErrorInvalidPropertyTable,
+      Status::ErrorInvalidValueBufferView,
+      Status::ErrorInvalidArrayOffsetBufferView,
+      Status::ErrorInvalidStringOffsetBufferView,
+      Status::ErrorInvalidValueBuffer,
+      Status::ErrorInvalidArrayOffsetBuffer,
+      Status::ErrorInvalidStringOffsetBuffer,
+      Status::ErrorBufferViewOutOfBounds,
+      Status::ErrorBufferViewSizeNotDivisibleByTypeSize,
+      Status::ErrorBufferViewSizeDoesNotMatchPropertyTableCount,
+      Status::ErrorArrayCountAndOffsetBufferCoexist,
+      Status::ErrorArrayCountAndOffsetBufferDontExist,
+      Status::ErrorInvalidArrayOffsetType,
+      Status::ErrorInvalidStringOffsetType,
+      Status::ErrorArrayOffsetsNotSorted,
+      Status::ErrorStringOffsetsNotSorted,
+      Status::ErrorArrayOffsetOutOfBounds,
+      Status::ErrorStringOffsetOutOfBounds};
+  const std::set<PropertyViewStatusType> unique(codes.begin(), codes.end());
+  CHECK(unique.size() == codes.size());
+}
 
 TEST_CASE("Check scalar PropertyTablePropertyView") {
   SUBCASE("Uint8") {
