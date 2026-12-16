@@ -53,7 +53,7 @@ public:
   int64_t size() const noexcept { return this->_accessor.size(); }
 
   /** @copydoc AccessorView::normalized */
-  bool normalized() const noexcept { return this->_accessor->normalized(); }
+  bool normalized() const noexcept { return this->_accessor.normalized(); }
 
   /**
    * @brief Gets the status of this accessor writer.
