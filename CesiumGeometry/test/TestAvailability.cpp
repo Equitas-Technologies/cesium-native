@@ -27,6 +27,19 @@ TEST_CASE("Test AvailabilityUtilities") {
     }
   }
 
+  SUBCASE("countOnesInByte counts the bits of every byte value") {
+    for (uint32_t value = 0; value < 256; ++value) {
+      uint32_t expected = 0;
+      for (uint32_t bits = value; bits != 0; bits >>= 1) {
+        expected += bits & 1;
+      }
+      CAPTURE(value);
+      CHECK(
+          AvailabilityUtilities::countOnesInByte(static_cast<uint8_t>(value)) ==
+          expected);
+    }
+  }
+
   SUBCASE("Test countOnesInBuffer") {
     std::vector<std::byte> buffer(64);
     for (size_t i = 0; i < 64U; ++i) {

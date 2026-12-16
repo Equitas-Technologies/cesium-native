@@ -1,8 +1,11 @@
 
 #include <CesiumGeometry/Availability.h>
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <utility>
@@ -12,27 +15,19 @@
 namespace CesiumGeometry {
 
 namespace AvailabilityUtilities {
-static const uint8_t ones_in_byte[] = {
-    0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4,
-    2, 3, 3, 4, 3, 4, 4, 5, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-    2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 1, 2, 2, 3, 2, 3, 3, 4,
-    2, 3, 3, 4, 3, 4, 4, 5, 2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-    2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5, 5, 6,
-    4, 5, 5, 6, 5, 6, 6, 7, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-    2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 2, 3, 3, 4, 3, 4, 4, 5,
-    3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-    2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5, 5, 6,
-    4, 5, 5, 6, 5, 6, 6, 7, 3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-    4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8};
-
-uint8_t countOnesInByte(uint8_t _byte) { return ones_in_byte[_byte]; }
+uint8_t countOnesInByte(uint8_t _byte) {
+  return static_cast<uint8_t>(std::popcount(_byte));
+}
 
 uint32_t countOnesInBuffer(std::span<const std::byte> buffer) {
-  uint32_t count = 0;
-  for (const std::byte& byte : buffer) {
-    count += countOnesInByte((uint8_t)byte);
-  }
-  return count;
+  return std::transform_reduce(
+      buffer.begin(),
+      buffer.end(),
+      uint32_t{0},
+      std::plus<>{},
+      [](std::byte byte) {
+        return static_cast<uint32_t>(std::popcount(static_cast<uint8_t>(byte)));
+      });
 }
 } // namespace AvailabilityUtilities
 
