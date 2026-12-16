@@ -1963,6 +1963,19 @@ TEST_CASE("GltfReader::postprocessGltf") {
   }
 }
 
+namespace {
+// SPZ decoding does float arithmetic whose last bit depends on the compiler
+// and CPU, for example on whether `a * b + c` is fused into a single
+// multiply-add (as clang does by default on arm64) or which `std::exp` is
+// used. Compare decoded values with a tight tolerance instead of exactly.
+template <typename T> bool spzValueEquals(const T& actual, const T& expected) {
+  return CesiumUtility::Math::equalsEpsilon(
+      actual,
+      expected,
+      CesiumUtility::Math::Epsilon6);
+}
+} // namespace
+
 TEST_CASE("SPZ decoding works properly") {
   SUBCASE("Basic model with one vertex no spherical harmonics") {
     GltfReader reader;
@@ -2007,9 +2020,9 @@ TEST_CASE("SPZ decoding works properly") {
         attributes.at("KHR_gaussian_splatting:ROTATION"));
     REQUIRE(rotationView.status() == AccessorViewStatus::Valid);
     REQUIRE(rotationView.size() == 1);
-    CHECK(
-        rotationView[0] ==
-        glm::vec4(0.003921628, -0.709803939, 0.709804058, 0.0));
+    CHECK(spzValueEquals(
+        rotationView[0],
+        glm::vec4(0.003921628, -0.709803939, 0.709804058, 0.0)));
 
     REQUIRE(attributes.contains("KHR_gaussian_splatting:SCALE"));
     AccessorView<glm::vec3> scaleView(
@@ -2017,7 +2030,9 @@ TEST_CASE("SPZ decoding works properly") {
         attributes.at("KHR_gaussian_splatting:SCALE"));
     REQUIRE(scaleView.status() == AccessorViewStatus::Valid);
     REQUIRE(scaleView.size() == 1);
-    CHECK(scaleView[0] == glm::vec3(20.085537, 7.38905621, 2.71828175));
+    CHECK(spzValueEquals(
+        scaleView[0],
+        glm::vec3(20.085537, 7.38905621, 2.71828175)));
 
     REQUIRE(attributes.contains("KHR_gaussian_splatting:OPACITY"));
     AccessorView<float> opacityView(
@@ -2025,7 +2040,7 @@ TEST_CASE("SPZ decoding works properly") {
         attributes.at("KHR_gaussian_splatting:OPACITY"));
     REQUIRE(opacityView.status() == AccessorViewStatus::Valid);
     REQUIRE(opacityView.size() == 1);
-    CHECK(opacityView[0] == 0.501960814f);
+    CHECK(spzValueEquals(opacityView[0], 0.501960814f));
 
     REQUIRE(attributes.contains("KHR_gaussian_splatting:SH_DEGREE_0_COEF_0"));
     AccessorView<glm::vec3> sh0View(
@@ -2034,7 +2049,9 @@ TEST_CASE("SPZ decoding works properly") {
     REQUIRE(sh0View.status() == AccessorViewStatus::Valid);
     REQUIRE(sh0View.size() == 1);
     glm::vec3 sh0 = sh0View[0];
-    CHECK(sh0 == glm::vec3(0.248366192f, 0.50980407f, 0.745098173f));
+    CHECK(spzValueEquals(
+        sh0,
+        glm::vec3(0.248366192f, 0.50980407f, 0.745098173f)));
   }
 
   // Test all three flags at once, as they don't conflict with each other.
@@ -2064,8 +2081,9 @@ TEST_CASE("SPZ decoding works properly") {
     REQUIRE(colorView.status() == AccessorViewStatus::Valid);
     REQUIRE(colorView.size() == 1);
     glm::vec4 color = colorView[0];
-    CHECK(
-        color == glm::vec4(0.570062816, 0.643813074, 0.710188270, 0.501960814));
+    CHECK(spzValueEquals(
+        color,
+        glm::vec4(0.570062816, 0.643813074, 0.710188270, 0.501960814)));
 
     REQUIRE(attributes.contains("KHR_gaussian_splatting:SCALE"));
     AccessorView<glm::vec3> scaleView(
@@ -2073,9 +2091,9 @@ TEST_CASE("SPZ decoding works properly") {
         attributes.at("KHR_gaussian_splatting:SCALE"));
     REQUIRE(scaleView.status() == AccessorViewStatus::Valid);
     REQUIRE(scaleView.size() == 1);
-    CHECK(
-        scaleView[0] ==
-        glm::vec3(3.000000003824261, 2.0000000150316017, 0.9999999711365299));
+    CHECK(spzValueEquals(
+        scaleView[0],
+        glm::vec3(3.000000003824261, 2.0000000150316017, 0.9999999711365299)));
 
     REQUIRE(attributes.contains("KHR_gaussian_splatting:OPACITY"));
     AccessorView<float> opacityView(
@@ -2083,7 +2101,7 @@ TEST_CASE("SPZ decoding works properly") {
         attributes.at("KHR_gaussian_splatting:OPACITY"));
     REQUIRE(opacityView.status() == AccessorViewStatus::Valid);
     REQUIRE(opacityView.size() == 1);
-    CHECK(opacityView[0] == 0.00784329232f);
+    CHECK(spzValueEquals(opacityView[0], 0.00784329232f));
   }
 
   SUBCASE("Spherical harmonics of every degree are read for each splat") {
@@ -2126,7 +2144,7 @@ TEST_CASE("SPZ decoding works properly") {
               (quantized - 128.0f) / 128.0f,
               (quantized + 1.0f - 128.0f) / 128.0f,
               (quantized + 2.0f - 128.0f) / 128.0f);
-          CHECK(view[i] == expected);
+          CHECK(spzValueEquals(view[i], expected));
         }
       }
     }
