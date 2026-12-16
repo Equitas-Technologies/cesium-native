@@ -20,7 +20,7 @@ namespace {
 
 class GunzippedAssetResponse : public IAssetResponse {
 public:
-  GunzippedAssetResponse(const IAssetResponse* pOther) noexcept
+  GunzippedAssetResponse(const IAssetResponse* pOther)
       : _pAssetResponse{pOther} {
     this->_dataValid = CesiumUtility::gunzip(
         this->_pAssetResponse->data(),

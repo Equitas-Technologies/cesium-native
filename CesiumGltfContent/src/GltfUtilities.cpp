@@ -51,6 +51,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -1324,7 +1325,21 @@ std::optional<glm::dvec3> intersectRayScenePrimitive(
     bool cullBackFaces,
     std::vector<std::string>& warnings) {
   glm::dmat4x4 worldToPrimitive = glm::inverse(primitiveToWorld);
-  CesiumGeometry::Ray transformedRay = ray.transform(worldToPrimitive);
+
+  // A singular transform, such as a node scale of zero (a common way to hide a
+  // node), has no inverse, so the ray direction in primitive space would be
+  // infinite or NaN and the Ray constructor would throw. Such a primitive has
+  // no surface for the ray to hit, so skip it.
+  const glm::dvec3 transformedDirection =
+      glm::dvec3(worldToPrimitive * glm::dvec4(ray.getDirection(), 0.0));
+  const double directionLength = glm::length(transformedDirection);
+  if (!std::isfinite(directionLength) || directionLength <= 0.0) {
+    return std::optional<glm::dvec3>();
+  }
+
+  CesiumGeometry::Ray transformedRay(
+      glm::dvec3(worldToPrimitive * glm::dvec4(ray.getOrigin(), 1.0)),
+      transformedDirection / directionLength);
 
   // Ignore primitive if we have an AABB from the accessor min/max and the ray
   // doesn't intersect it.

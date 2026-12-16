@@ -34,6 +34,7 @@ SOFTWARE.
 #include <CesiumAsync/IAssetRequest.h>
 #include <CesiumAsync/IAssetResponse.h>
 #include <CesiumCurl/CurlAssetAccessor.h>
+#include <CesiumUtility/Assert.h>
 #include <CesiumUtility/Tracing.h>
 #include <CesiumUtility/Uri.h>
 
@@ -98,7 +99,8 @@ struct CurlAssetAccessor::CurlCache {
         return;
       }
     }
-    throw std::logic_error("releasing a curl handle that is not in the cache");
+    // Called from ~CurlHandle, so this must not throw.
+    CESIUM_ASSERT(false && "releasing a curl handle that is not in the cache");
   }
 
   friend class CurlHandle;
@@ -154,10 +156,16 @@ public:
     return {const_cast<const std::byte*>(_result.data()), _result.size()};
   }
 
-  static size_t
-  headerCallback(char* buffer, size_t size, size_t nitems, void* userData);
-  static size_t
-  dataCallback(char* buffer, size_t size, size_t nitems, void* userData);
+  static size_t headerCallback(
+      char* buffer,
+      size_t size,
+      size_t nitems,
+      void* userData) noexcept;
+  static size_t dataCallback(
+      char* buffer,
+      size_t size,
+      size_t nitems,
+      void* userData) noexcept;
   void setCallbacks(CURL* curl);
   uint16_t _statusCode = 0;
   std::string _contentType;
@@ -256,46 +264,60 @@ size_t CurlAssetResponse::headerCallback(
     char* buffer,
     size_t size,
     size_t nitems,
-    void* userData) {
-  // size is supposed to always be 1, but who knows
-  const size_t cnt = size * nitems;
-  auto* response = static_cast<CurlAssetResponse*>(userData);
-  if (!response) {
+    void* userData) noexcept {
+  // libcurl calls this from C code, so an exception (such as bad_alloc) must
+  // not propagate. Returning 0 makes libcurl abort the transfer with
+  // CURLE_WRITE_ERROR.
+  try {
+    // size is supposed to always be 1, but who knows
+    const size_t cnt = size * nitems;
+    auto* response = static_cast<CurlAssetResponse*>(userData);
+    if (!response) {
+      return cnt;
+    }
+    auto* colon = static_cast<char*>(std::memchr(buffer, ':', nitems));
+    if (colon) {
+      char* value = colon + 1;
+      auto* end = std::find(value, buffer + cnt, '\r');
+      while (value < end && *value == ' ') {
+        ++value;
+      }
+      response->_headers.insert(
+          {std::string(buffer, colon), std::string(value, end)});
+      auto contentTypeItr = response->_headers.find("content-type");
+      if (contentTypeItr != response->_headers.end()) {
+        response->_contentType = contentTypeItr->second;
+      }
+    }
     return cnt;
+  } catch (...) {
+    return 0;
   }
-  auto* colon = static_cast<char*>(std::memchr(buffer, ':', nitems));
-  if (colon) {
-    char* value = colon + 1;
-    auto* end = std::find(value, buffer + cnt, '\r');
-    while (value < end && *value == ' ') {
-      ++value;
-    }
-    response->_headers.insert(
-        {std::string(buffer, colon), std::string(value, end)});
-    auto contentTypeItr = response->_headers.find("content-type");
-    if (contentTypeItr != response->_headers.end()) {
-      response->_contentType = contentTypeItr->second;
-    }
-  }
-  return cnt;
 }
 
 size_t CurlAssetResponse::dataCallback(
     char* buffer,
     size_t size,
     size_t nitems,
-    void* userData) {
-  const size_t cnt = size * nitems;
-  auto* response = static_cast<CurlAssetResponse*>(userData);
-  if (!response) {
+    void* userData) noexcept {
+  // libcurl calls this from C code, so an exception (such as bad_alloc) must
+  // not propagate. Returning 0 makes libcurl abort the transfer with
+  // CURLE_WRITE_ERROR.
+  try {
+    const size_t cnt = size * nitems;
+    auto* response = static_cast<CurlAssetResponse*>(userData);
+    if (!response) {
+      return cnt;
+    }
+    std::transform(
+        buffer,
+        buffer + cnt,
+        std::back_inserter(response->_result),
+        [](char c) { return std::byte{static_cast<unsigned char>(c)}; });
     return cnt;
+  } catch (...) {
+    return 0;
   }
-  std::transform(
-      buffer,
-      buffer + cnt,
-      std::back_inserter(response->_result),
-      [](char c) { return std::byte{static_cast<unsigned char>(c)}; });
-  return cnt;
 }
 
 void CurlAssetResponse::setCallbacks(CURL* curl) {

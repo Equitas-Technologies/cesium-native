@@ -207,8 +207,9 @@ public:
    *
    * @return The value of the property for the given vertex, or std::nullopt if
    * it matches the "no data" value
+   * @throws std::range_error If `index` is out of range.
    */
-  std::optional<ElementType> get(int64_t index) const noexcept {
+  std::optional<ElementType> get(int64_t index) const {
     if (this->_status ==
         PropertyAttributePropertyViewStatus::EmptyPropertyWithDefault) {
       return this->defaultValue();
@@ -232,8 +233,10 @@ public:
    * @param index The vertex index.
    *
    * @return The value of the property for the given vertex.
+   * @throws std::range_error If `index` is out of range, including when the
+   * view is not valid.
    */
-  ElementType getRaw(int64_t index) const noexcept {
+  ElementType getRaw(int64_t index) const {
     CESIUM_ASSERT(
         this->_status == PropertyAttributePropertyViewStatus::Valid &&
         "Check the status() first to make sure view is valid");
@@ -370,8 +373,9 @@ public:
    *
    * @return The value of the property for the given vertex, or std::nullopt if
    * it matches the "no data" value
+   * @throws std::range_error If `index` is out of range.
    */
-  std::optional<NormalizedType> get(int64_t index) const noexcept {
+  std::optional<NormalizedType> get(int64_t index) const {
     if (this->_status ==
         PropertyAttributePropertyViewStatus::EmptyPropertyWithDefault) {
       return this->defaultValue();
@@ -420,8 +424,10 @@ public:
    * @param index The vertex index.
    *
    * @return The value of the property for the given vertex.
+   * @throws std::range_error If `index` is out of range, including when the
+   * view is not valid.
    */
-  ElementType getRaw(int64_t index) const noexcept {
+  ElementType getRaw(int64_t index) const {
     CESIUM_ASSERT(
         this->_status == PropertyAttributePropertyViewStatus::Valid &&
         "Check the status() first to make sure view is valid");

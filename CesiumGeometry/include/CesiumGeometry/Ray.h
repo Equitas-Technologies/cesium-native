@@ -48,8 +48,10 @@ public:
    * @param transformation The 4x4 transformation matrix used to transform the
    * ray.
    * @return The transformed ray.
+   * @throws std::invalid_argument If the transformed direction cannot be
+   * normalized, for example because the matrix is singular or contains NaN.
    */
-  Ray transform(const glm::dmat4x4& transformation) const noexcept;
+  Ray transform(const glm::dmat4x4& transformation) const;
 
   /**
    * @brief Constructs a new ray with its direction opposite this one.

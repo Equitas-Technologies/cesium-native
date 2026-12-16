@@ -24,7 +24,7 @@ glm::dvec3 Ray::pointFromDistance(double distance) const noexcept {
   return this->_origin + distance * this->_direction;
 }
 
-Ray Ray::transform(const glm::dmat4x4& transformation) const noexcept {
+Ray Ray::transform(const glm::dmat4x4& transformation) const {
   return Ray(
       glm::dvec3(transformation * glm::dvec4(this->_origin, 1.0)),
       glm::normalize(

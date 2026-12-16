@@ -128,7 +128,7 @@ public:
   BoundingRegion computeUnion(
       const BoundingRegion& other,
       const CesiumGeospatial::Ellipsoid& ellipsoid
-          CESIUM_DEFAULT_ELLIPSOID) const noexcept;
+          CESIUM_DEFAULT_ELLIPSOID) const;
 
   /**
    * @brief Checks whether two bounding regions are exactly equal.

@@ -190,7 +190,7 @@ RasterOverlayCollection::addTileOverlays(
 
 TileRasterOverlayStatus RasterOverlayCollection::updateTileOverlays(
     Tile& tile,
-    const TilesetOptions& tilesetOptions) noexcept {
+    const TilesetOptions& tilesetOptions) {
   TileRasterOverlayStatus result{};
 
   std::vector<RasterMappedTo3DTile>& rasterTiles = tile.getMappedRasterTiles();

@@ -196,13 +196,19 @@ public:
    * this tile should be upsampled in order to attach further raster overlay
    * detail.
    *
+   * This method calls
+   * @ref IPrepareRendererResources::attachRasterInMainThread and
+   * @ref
+   * CesiumRasterOverlays::IPrepareRasterOverlayRendererResources::prepareRasterInMainThread,
+   * so an exception thrown by the renderer propagates to the caller.
+   *
    * @param tile The tile for which to update the overlays.
    * @param tilesetOptions The @ref TilesetOptions for the tileset to which
    * the tile belongs.
    * @returns Details of the raster overlays attached to this tile.
    */
   TileRasterOverlayStatus
-  updateTileOverlays(Tile& tile, const TilesetOptions& tilesetOptions) noexcept;
+  updateTileOverlays(Tile& tile, const TilesetOptions& tilesetOptions);
 
   /**
    * @brief Updates the raster overlays mapped to a tile after the tile's

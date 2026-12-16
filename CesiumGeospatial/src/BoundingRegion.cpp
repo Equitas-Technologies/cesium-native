@@ -228,7 +228,7 @@ double BoundingRegion::computeDistanceSquaredToPosition(
 
 BoundingRegion BoundingRegion::computeUnion(
     const BoundingRegion& other,
-    const CesiumGeospatial::Ellipsoid& ellipsoid) const noexcept {
+    const CesiumGeospatial::Ellipsoid& ellipsoid) const {
   return BoundingRegion(
       this->_rectangle.computeUnion(other._rectangle),
       glm::min(this->_minimumHeight, other._minimumHeight),
