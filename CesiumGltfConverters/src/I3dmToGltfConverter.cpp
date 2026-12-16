@@ -40,8 +40,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <set>
 #include <span>
@@ -89,10 +91,14 @@ void repositionInstances(DecodedInstances& decodedInstances) {
   if (decodedInstances.positions.empty()) {
     return;
   }
-  glm::dvec3 newCenter(0.0, 0.0, 0.0);
-  for (const auto& pos : decodedInstances.positions) {
-    newCenter += glm::dvec3(pos);
-  }
+  // Sum in double precision: the positions are floats, possibly large ECEF
+  // values, so the starting value must be a dvec3.
+  glm::dvec3 newCenter = std::transform_reduce(
+      decodedInstances.positions.begin(),
+      decodedInstances.positions.end(),
+      glm::dvec3(0.0, 0.0, 0.0),
+      std::plus<>{},
+      [](const glm::vec3& pos) { return glm::dvec3(pos); });
   newCenter /= static_cast<double>(decodedInstances.positions.size());
   std::transform(
       decodedInstances.positions.begin(),

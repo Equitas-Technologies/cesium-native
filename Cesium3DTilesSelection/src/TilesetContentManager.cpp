@@ -73,6 +73,7 @@
 #include <exception>
 #include <functional>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -1650,11 +1651,16 @@ bool TilesetContentManager::waitUntilIdle(
     this->_externals.pAssetAccessor->tick();
     this->_externals.asyncSystem.dispatchMainThreadTasks();
 
-    rasterOverlayTilesLoading = 0;
-    for (const auto& pActivated :
-         this->_overlayCollection.getActivatedOverlays()) {
-      rasterOverlayTilesLoading += pActivated->getNumberOfTilesLoading();
-    }
+    const auto& activatedOverlays =
+        this->_overlayCollection.getActivatedOverlays();
+    rasterOverlayTilesLoading = std::transform_reduce(
+        activatedOverlays.begin(),
+        activatedOverlays.end(),
+        uint32_t{0},
+        std::plus<>{},
+        [](const auto& pActivated) {
+          return pActivated->getNumberOfTilesLoading();
+        });
 
     auto time = std::chrono::system_clock::now();
     if (time >= end) {
@@ -1720,13 +1726,14 @@ int32_t TilesetContentManager::getNumberOfTilesLoaded() const noexcept {
 }
 
 int64_t TilesetContentManager::getTotalDataUsed() const noexcept {
-  int64_t bytes = this->_tilesDataUsed;
-  for (const auto& pActivated :
-       this->_overlayCollection.getActivatedOverlays()) {
-    bytes += pActivated->getTileDataBytes();
-  }
-
-  return bytes;
+  const auto& activatedOverlays =
+      this->_overlayCollection.getActivatedOverlays();
+  return std::transform_reduce(
+      activatedOverlays.begin(),
+      activatedOverlays.end(),
+      this->_tilesDataUsed,
+      std::plus<>{},
+      [](const auto& pActivated) { return pActivated->getTileDataBytes(); });
 }
 
 void TilesetContentManager::finishLoading(

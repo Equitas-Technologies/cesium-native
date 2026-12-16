@@ -18,7 +18,9 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
+#include <numeric>
 #include <span>
 #include <string>
 #include <utility>
@@ -294,12 +296,16 @@ mergeContentAvailability(CesiumTilesetJson::Subtree& subtree) {
     availability.constant =
         CesiumTilesetJson::Availability::Constant::AVAILABLE;
   } else if (bitstreamData.size() > 0) {
-    int64_t availableCount = 0;
-    for (const std::byte& byte : bitstreamData) {
-      // popcount works here because the spec requires that trailing bits of
-      // availability bitstreams be set to zero.
-      availableCount += std::popcount(uint8_t(byte));
-    }
+    // popcount works here because the spec requires that trailing bits of
+    // availability bitstreams be set to zero.
+    const int64_t availableCount = std::transform_reduce(
+        bitstreamData.begin(),
+        bitstreamData.end(),
+        int64_t{0},
+        std::plus<>{},
+        [](std::byte byte) {
+          return static_cast<int64_t>(std::popcount(uint8_t(byte)));
+        });
 
     CesiumTilesetJson::Buffer& buffer = subtree.buffers.emplace_back();
     buffer.cesium.data = std::move(bitstreamData);

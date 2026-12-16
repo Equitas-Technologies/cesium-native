@@ -19,7 +19,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -153,12 +155,10 @@ void Tile::createChildTiles(std::vector<Tile>&& children) {
   }
 
   this->_children = std::move(children);
-  this->_referencedChildCount = 0;
-  for (Tile& tile : this->_children) {
-    if (tile.getReferenceCount() > 0) {
-      ++this->_referencedChildCount;
-    }
-  }
+  this->_referencedChildCount = static_cast<int32_t>(
+      std::ranges::count_if(this->_children, [](const Tile& tile) {
+        return tile.getReferenceCount() > 0;
+      }));
   for (Tile& tile : this->_children) {
     CESIUM_ASSERT(tile.getParent() == nullptr);
     tile.setParent(this);
@@ -202,9 +202,14 @@ int64_t Tile::computeByteSize() const noexcept {
     const CesiumGltf::Model& model = pRenderContent->getModel();
 
     // Add up the glTF buffers
-    for (const CesiumGltf::Buffer& buffer : model.buffers) {
-      bytes += int64_t(buffer.cesium.data.size());
-    }
+    bytes += std::transform_reduce(
+        model.buffers.begin(),
+        model.buffers.end(),
+        int64_t{0},
+        std::plus<>{},
+        [](const CesiumGltf::Buffer& buffer) {
+          return int64_t(buffer.cesium.data.size());
+        });
 
     const std::vector<CesiumGltf::BufferView>& bufferViews = model.bufferViews;
     for (const CesiumGltf::Image& image : model.images) {
