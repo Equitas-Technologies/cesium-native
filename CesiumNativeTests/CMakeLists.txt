@@ -88,7 +88,7 @@ foreach(target ${cesium_native_targets})
 endforeach()
 
 if(CESIUM_TARGET_WASM)
-  file(GLOB directories_list LIST_DIRECTORIES true "${CMAKE_SOURCE_DIR}/Cesium*")
+  file(GLOB directories_list LIST_DIRECTORIES true "${PROJECT_SOURCE_DIR}/Cesium*")
   set(FILE_PACKAGER_ARGS "")
   set(TEST_DATA_FILES "")
   foreach(dir ${directories_list})
@@ -100,7 +100,7 @@ if(CESIUM_TARGET_WASM)
     endif()
   endforeach()
 
-  list(APPEND FILE_PACKAGER_ARGS "--embed" "${CMAKE_SOURCE_DIR}/data")
+  list(APPEND FILE_PACKAGER_ARGS "--embed" "${PROJECT_SOURCE_DIR}/data")
 
   if(CESIUM_WASM64)
     list(APPEND FILE_PACKAGER_ARGS "--wasm64")
@@ -146,7 +146,7 @@ PRIVATE
 
 target_compile_definitions(cesium-native-tests
 PRIVATE
-  CESIUM_NATIVE_DATA_DIR=\"${CMAKE_SOURCE_DIR}/data\"
+  CESIUM_NATIVE_DATA_DIR=\"${PROJECT_SOURCE_DIR}/data\"
 )
 
 if(CESIUM_TARGET_WASM)
