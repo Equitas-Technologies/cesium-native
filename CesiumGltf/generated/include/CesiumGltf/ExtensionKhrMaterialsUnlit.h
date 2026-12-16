@@ -19,6 +19,27 @@ struct CESIUMGLTF_API ExtensionKhrMaterialsUnlit final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_materials_unlit";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrMaterialsUnlit() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrMaterialsUnlit() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrMaterialsUnlit(const ExtensionKhrMaterialsUnlit& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrMaterialsUnlit(ExtensionKhrMaterialsUnlit&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrMaterialsUnlit&
+  operator=(const ExtensionKhrMaterialsUnlit& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrMaterialsUnlit&
+  operator=(ExtensionKhrMaterialsUnlit&& rhs) noexcept = default;
+
   /**
    * @brief Calculates the size in bytes of this object, including the contents
    * of all collections, pointers, and strings. This will NOT include the size

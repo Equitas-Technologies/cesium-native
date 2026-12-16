@@ -16,6 +16,28 @@ struct CESIUMGLTF_API ExtensionKhrImplicitShapesSphere final
    */
   static constexpr const char* TypeName = "ExtensionKhrImplicitShapesSphere";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrImplicitShapesSphere() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrImplicitShapesSphere() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrImplicitShapesSphere(
+      const ExtensionKhrImplicitShapesSphere& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrImplicitShapesSphere(
+      ExtensionKhrImplicitShapesSphere&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrImplicitShapesSphere&
+  operator=(const ExtensionKhrImplicitShapesSphere& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrImplicitShapesSphere&
+  operator=(ExtensionKhrImplicitShapesSphere&& rhs) noexcept = default;
+
   /**
    * @brief The radius of the sphere.
    */

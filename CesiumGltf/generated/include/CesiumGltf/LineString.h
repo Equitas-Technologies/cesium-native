@@ -19,6 +19,24 @@ struct CESIUMGLTF_API LineString final
    */
   static constexpr const char* TypeName = "LineString";
 
+  /** @brief Creates an instance with default values. */
+  LineString() = default;
+
+  /** @brief Destroys this instance. */
+  ~LineString() = default;
+
+  /** @brief Creates a copy of another instance. */
+  LineString(const LineString& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  LineString(LineString&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  LineString& operator=(const LineString& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  LineString& operator=(LineString&& rhs) noexcept = default;
+
   /**
    * @brief The index of the accessor that contains the vertex indices for the
    * line strings

@@ -27,6 +27,24 @@ struct CESIUMTILESETJSON_API Subtree final
    */
   static constexpr const char* TypeName = "Subtree";
 
+  /** @brief Creates an instance with default values. */
+  Subtree() = default;
+
+  /** @brief Destroys this instance. */
+  ~Subtree() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Subtree(const Subtree& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Subtree(Subtree&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Subtree& operator=(const Subtree& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Subtree& operator=(Subtree&& rhs) noexcept = default;
+
   /**
    * @brief An array of buffers.
    */

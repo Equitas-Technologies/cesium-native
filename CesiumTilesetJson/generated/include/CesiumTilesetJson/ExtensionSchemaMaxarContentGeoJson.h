@@ -29,6 +29,28 @@ struct CESIUMTILESETJSON_API ExtensionSchemaMaxarContentGeoJson final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "MAXAR_content_geojson";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionSchemaMaxarContentGeoJson() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionSchemaMaxarContentGeoJson() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionSchemaMaxarContentGeoJson(
+      const ExtensionSchemaMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionSchemaMaxarContentGeoJson(
+      ExtensionSchemaMaxarContentGeoJson&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJson&
+  operator=(const ExtensionSchemaMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJson&
+  operator=(ExtensionSchemaMaxarContentGeoJson&& rhs) noexcept = default;
+
   /**
    * @brief Human readable name for the properties schema
    */

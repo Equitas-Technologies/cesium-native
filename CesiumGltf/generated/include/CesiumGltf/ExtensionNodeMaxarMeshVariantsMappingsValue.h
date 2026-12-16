@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionNodeMaxarMeshVariantsMappingsValue final
   static constexpr const char* TypeName =
       "ExtensionNodeMaxarMeshVariantsMappingsValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionNodeMaxarMeshVariantsMappingsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionNodeMaxarMeshVariantsMappingsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionNodeMaxarMeshVariantsMappingsValue(
+      const ExtensionNodeMaxarMeshVariantsMappingsValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionNodeMaxarMeshVariantsMappingsValue(
+      ExtensionNodeMaxarMeshVariantsMappingsValue&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionNodeMaxarMeshVariantsMappingsValue&
+  operator=(const ExtensionNodeMaxarMeshVariantsMappingsValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionNodeMaxarMeshVariantsMappingsValue& operator=(
+      ExtensionNodeMaxarMeshVariantsMappingsValue&& rhs) noexcept = default;
+
   /**
    * @brief An array of variant index values.
    */

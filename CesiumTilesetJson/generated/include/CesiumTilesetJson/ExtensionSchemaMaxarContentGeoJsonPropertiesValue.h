@@ -21,6 +21,30 @@ struct CESIUMTILESETJSON_API ExtensionSchemaMaxarContentGeoJsonPropertiesValue
   static constexpr const char* TypeName =
       "ExtensionSchemaMaxarContentGeoJsonPropertiesValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionSchemaMaxarContentGeoJsonPropertiesValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionSchemaMaxarContentGeoJsonPropertiesValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionSchemaMaxarContentGeoJsonPropertiesValue(
+      const ExtensionSchemaMaxarContentGeoJsonPropertiesValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionSchemaMaxarContentGeoJsonPropertiesValue(
+      ExtensionSchemaMaxarContentGeoJsonPropertiesValue&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJsonPropertiesValue& operator=(
+      const ExtensionSchemaMaxarContentGeoJsonPropertiesValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJsonPropertiesValue&
+  operator=(ExtensionSchemaMaxarContentGeoJsonPropertiesValue&& rhs) noexcept =
+      default;
+
   /**
    * @brief Known values for Expected datatype of the property value in the
    * GeoJSON Feature's 'properties' object

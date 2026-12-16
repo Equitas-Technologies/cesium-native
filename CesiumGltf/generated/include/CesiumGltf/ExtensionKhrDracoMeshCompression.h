@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionKhrDracoMeshCompression final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_draco_mesh_compression";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrDracoMeshCompression() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrDracoMeshCompression() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrDracoMeshCompression(
+      const ExtensionKhrDracoMeshCompression& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrDracoMeshCompression(
+      ExtensionKhrDracoMeshCompression&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrDracoMeshCompression&
+  operator=(const ExtensionKhrDracoMeshCompression& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrDracoMeshCompression&
+  operator=(ExtensionKhrDracoMeshCompression&& rhs) noexcept = default;
+
   /**
    * @brief The index of the bufferView.
    */

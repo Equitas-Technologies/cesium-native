@@ -23,6 +23,25 @@ struct CESIUMTILESETJSON_API PropertyTableProperty final
    */
   static constexpr const char* TypeName = "PropertyTableProperty";
 
+  /** @brief Creates an instance with default values. */
+  PropertyTableProperty() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyTableProperty() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyTableProperty(const PropertyTableProperty& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyTableProperty(PropertyTableProperty&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyTableProperty& operator=(const PropertyTableProperty& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyTableProperty&
+  operator=(PropertyTableProperty&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The type of values in `arrayOffsets`.
    */

@@ -20,6 +20,28 @@ struct CESIUMGLTF_API ExtensionExtImplicitEllipsoidRegion final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_implicit_ellipsoid_region";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtImplicitEllipsoidRegion() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtImplicitEllipsoidRegion() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtImplicitEllipsoidRegion(
+      const ExtensionExtImplicitEllipsoidRegion& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtImplicitEllipsoidRegion(
+      ExtensionExtImplicitEllipsoidRegion&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtImplicitEllipsoidRegion&
+  operator=(const ExtensionExtImplicitEllipsoidRegion& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtImplicitEllipsoidRegion&
+  operator=(ExtensionExtImplicitEllipsoidRegion&& rhs) noexcept = default;
+
   /**
    * @brief The radius along the semi-major axis of the reference ellipsoid in
    * meters. Corresponds to the radii along the X and Z axes.

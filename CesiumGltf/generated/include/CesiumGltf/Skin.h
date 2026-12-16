@@ -18,6 +18,24 @@ struct CESIUMGLTF_API Skin final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Skin";
 
+  /** @brief Creates an instance with default values. */
+  Skin() = default;
+
+  /** @brief Destroys this instance. */
+  ~Skin() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Skin(const Skin& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Skin(Skin&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Skin& operator=(const Skin& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Skin& operator=(Skin&& rhs) noexcept = default;
+
   /**
    * @brief The index of the accessor containing the floating-point 4x4
    * inverse-bind matrices.

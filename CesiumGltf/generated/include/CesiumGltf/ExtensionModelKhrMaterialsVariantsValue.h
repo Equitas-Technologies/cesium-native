@@ -19,6 +19,28 @@ struct CESIUMGLTF_API ExtensionModelKhrMaterialsVariantsValue final
   static constexpr const char* TypeName =
       "ExtensionModelKhrMaterialsVariantsValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelKhrMaterialsVariantsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelKhrMaterialsVariantsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelKhrMaterialsVariantsValue(
+      const ExtensionModelKhrMaterialsVariantsValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelKhrMaterialsVariantsValue(
+      ExtensionModelKhrMaterialsVariantsValue&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelKhrMaterialsVariantsValue&
+  operator=(const ExtensionModelKhrMaterialsVariantsValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelKhrMaterialsVariantsValue&
+  operator=(ExtensionModelKhrMaterialsVariantsValue&& rhs) noexcept = default;
+
   /**
    * @brief The name of the material variant.
    */

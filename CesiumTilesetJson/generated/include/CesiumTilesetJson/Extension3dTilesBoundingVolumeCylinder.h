@@ -23,6 +23,28 @@ struct CESIUMTILESETJSON_API Extension3dTilesBoundingVolumeCylinder final
   static constexpr const char* ExtensionName =
       "3DTILES_bounding_volume_cylinder";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesBoundingVolumeCylinder() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesBoundingVolumeCylinder() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesBoundingVolumeCylinder(
+      const Extension3dTilesBoundingVolumeCylinder& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesBoundingVolumeCylinder(
+      Extension3dTilesBoundingVolumeCylinder&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesBoundingVolumeCylinder&
+  operator=(const Extension3dTilesBoundingVolumeCylinder& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesBoundingVolumeCylinder&
+  operator=(Extension3dTilesBoundingVolumeCylinder&& rhs) noexcept = default;
+
   /**
    * @brief The inner radius of the cylinder region along the x and y axes, in
    * meters.

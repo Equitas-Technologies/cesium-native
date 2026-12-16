@@ -22,6 +22,21 @@ struct CESIUMQUANTIZEDMESHTERRAIN_API LayerSpec
    */
   static constexpr const char* TypeName = "Layer";
 
+  /** @brief Destroys this instance. */
+  ~LayerSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  LayerSpec(const LayerSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  LayerSpec(LayerSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  LayerSpec& operator=(const LayerSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  LayerSpec& operator=(LayerSpec&& rhs) noexcept = default;
+
   /**
    * @brief The attribution (credit) string for the terrain.
    */

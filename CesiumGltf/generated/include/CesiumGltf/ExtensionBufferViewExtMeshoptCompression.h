@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionBufferViewExtMeshoptCompression final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_meshopt_compression";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionBufferViewExtMeshoptCompression() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionBufferViewExtMeshoptCompression() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionBufferViewExtMeshoptCompression(
+      const ExtensionBufferViewExtMeshoptCompression& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionBufferViewExtMeshoptCompression(
+      ExtensionBufferViewExtMeshoptCompression&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionBufferViewExtMeshoptCompression&
+  operator=(const ExtensionBufferViewExtMeshoptCompression& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionBufferViewExtMeshoptCompression&
+  operator=(ExtensionBufferViewExtMeshoptCompression&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The compression mode.
    */

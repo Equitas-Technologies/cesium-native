@@ -15,6 +15,26 @@ struct CESIUMGLTF_API MaterialNormalTextureInfo final : public TextureInfo {
    */
   static constexpr const char* TypeName = "MaterialNormalTextureInfo";
 
+  /** @brief Creates an instance with default values. */
+  MaterialNormalTextureInfo() = default;
+
+  /** @brief Destroys this instance. */
+  ~MaterialNormalTextureInfo() = default;
+
+  /** @brief Creates a copy of another instance. */
+  MaterialNormalTextureInfo(const MaterialNormalTextureInfo& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  MaterialNormalTextureInfo(MaterialNormalTextureInfo&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  MaterialNormalTextureInfo&
+  operator=(const MaterialNormalTextureInfo& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  MaterialNormalTextureInfo&
+  operator=(MaterialNormalTextureInfo&& rhs) noexcept = default;
+
   /**
    * @brief The scalar parameter applied to each normal vector of the normal
    * texture.

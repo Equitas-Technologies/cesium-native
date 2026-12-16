@@ -17,6 +17,24 @@ struct CESIUMGLTF_API TextureInfo : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "TextureInfo";
 
+  /** @brief Creates an instance with default values. */
+  TextureInfo() = default;
+
+  /** @brief Destroys this instance. */
+  ~TextureInfo() = default;
+
+  /** @brief Creates a copy of another instance. */
+  TextureInfo(const TextureInfo& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  TextureInfo(TextureInfo&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  TextureInfo& operator=(const TextureInfo& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  TextureInfo& operator=(TextureInfo&& rhs) noexcept = default;
+
   /**
    * @brief The index of the texture.
    */

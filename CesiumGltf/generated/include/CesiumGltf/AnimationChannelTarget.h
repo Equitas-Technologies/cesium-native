@@ -19,6 +19,26 @@ struct CESIUMGLTF_API AnimationChannelTarget final
    */
   static constexpr const char* TypeName = "AnimationChannelTarget";
 
+  /** @brief Creates an instance with default values. */
+  AnimationChannelTarget() = default;
+
+  /** @brief Destroys this instance. */
+  ~AnimationChannelTarget() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AnimationChannelTarget(const AnimationChannelTarget& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AnimationChannelTarget(AnimationChannelTarget&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AnimationChannelTarget&
+  operator=(const AnimationChannelTarget& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AnimationChannelTarget&
+  operator=(AnimationChannelTarget&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The name of the node's TRS property to animate, or
    * the `"weights"` of the Morph Targets it instantiates. For the

@@ -16,6 +16,28 @@ struct CESIUMGLTF_API ExtensionKhrImplicitShapesCylinder final
    */
   static constexpr const char* TypeName = "ExtensionKhrImplicitShapesCylinder";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrImplicitShapesCylinder() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrImplicitShapesCylinder() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrImplicitShapesCylinder(
+      const ExtensionKhrImplicitShapesCylinder& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrImplicitShapesCylinder(
+      ExtensionKhrImplicitShapesCylinder&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrImplicitShapesCylinder&
+  operator=(const ExtensionKhrImplicitShapesCylinder& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrImplicitShapesCylinder&
+  operator=(ExtensionKhrImplicitShapesCylinder&& rhs) noexcept = default;
+
   /**
    * @brief The height of the cylinder, centered along the Y axis.
    */

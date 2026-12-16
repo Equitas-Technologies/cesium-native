@@ -19,6 +19,24 @@ struct CESIUMTILESETJSON_API Availability final
    */
   static constexpr const char* TypeName = "Availability";
 
+  /** @brief Creates an instance with default values. */
+  Availability() = default;
+
+  /** @brief Destroys this instance. */
+  ~Availability() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Availability(const Availability& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Availability(Availability&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Availability& operator=(const Availability& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Availability& operator=(Availability&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Integer indicating whether all of the elements are
    * available (1) or all are unavailable (0).

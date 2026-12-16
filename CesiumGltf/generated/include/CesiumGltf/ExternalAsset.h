@@ -18,6 +18,24 @@ struct CESIUMGLTF_API ExternalAsset final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "ExternalAsset";
 
+  /** @brief Creates an instance with default values. */
+  ExternalAsset() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExternalAsset() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExternalAsset(const ExternalAsset& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExternalAsset(ExternalAsset&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExternalAsset& operator=(const ExternalAsset& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExternalAsset& operator=(ExternalAsset&& rhs) noexcept = default;
+
   /**
    * @brief The index of the file reference used for this external asset.
    *

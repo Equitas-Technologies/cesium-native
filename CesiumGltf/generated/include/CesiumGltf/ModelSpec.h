@@ -36,6 +36,21 @@ struct CESIUMGLTF_API ModelSpec : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Model";
 
+  /** @brief Destroys this instance. */
+  ~ModelSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ModelSpec(const ModelSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ModelSpec(ModelSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ModelSpec& operator=(const ModelSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ModelSpec& operator=(ModelSpec&& rhs) noexcept = default;
+
   /**
    * @brief Names of glTF extensions used in this asset.
    */

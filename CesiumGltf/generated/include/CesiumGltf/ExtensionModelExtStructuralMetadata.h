@@ -30,6 +30,28 @@ struct CESIUMGLTF_API ExtensionModelExtStructuralMetadata final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_structural_metadata";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelExtStructuralMetadata() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelExtStructuralMetadata() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelExtStructuralMetadata(
+      const ExtensionModelExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelExtStructuralMetadata(
+      ExtensionModelExtStructuralMetadata&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelExtStructuralMetadata&
+  operator=(const ExtensionModelExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelExtStructuralMetadata&
+  operator=(ExtensionModelExtStructuralMetadata&& rhs) noexcept = default;
+
   /**
    * @brief An object defining classes and enums.
    */

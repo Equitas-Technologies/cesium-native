@@ -18,6 +18,24 @@ struct CESIUMGLTF_API Box final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Box";
 
+  /** @brief Creates an instance with default values. */
+  Box() = default;
+
+  /** @brief Destroys this instance. */
+  ~Box() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Box(const Box& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Box(Box&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Box& operator=(const Box& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Box& operator=(Box&& rhs) noexcept = default;
+
   /**
    * @brief The size of the box in each axis in local space.
    */

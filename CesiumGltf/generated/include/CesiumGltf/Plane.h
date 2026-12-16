@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Plane final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Plane";
 
+  /** @brief Creates an instance with default values. */
+  Plane() = default;
+
+  /** @brief Destroys this instance. */
+  ~Plane() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Plane(const Plane& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Plane(Plane&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Plane& operator=(const Plane& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Plane& operator=(Plane&& rhs) noexcept = default;
+
   /**
    * @brief The extents along the X axis in local space. If not provided, this
    * dimension should be considered infinite.

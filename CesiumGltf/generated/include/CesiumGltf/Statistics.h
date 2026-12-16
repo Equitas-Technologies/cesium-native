@@ -20,6 +20,24 @@ struct CESIUMGLTF_API Statistics final
    */
   static constexpr const char* TypeName = "Statistics";
 
+  /** @brief Creates an instance with default values. */
+  Statistics() = default;
+
+  /** @brief Destroys this instance. */
+  ~Statistics() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Statistics(const Statistics& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Statistics(Statistics&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Statistics& operator=(const Statistics& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Statistics& operator=(Statistics&& rhs) noexcept = default;
+
   /**
    * @brief A dictionary, where each key corresponds to a class ID in the
    * `classes` dictionary of the metatata schema that was defined for the asset

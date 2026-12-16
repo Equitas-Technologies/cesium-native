@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionExtMeshGpuInstancing final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_mesh_gpu_instancing";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtMeshGpuInstancing() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtMeshGpuInstancing() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtMeshGpuInstancing(const ExtensionExtMeshGpuInstancing& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtMeshGpuInstancing(ExtensionExtMeshGpuInstancing&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtMeshGpuInstancing&
+  operator=(const ExtensionExtMeshGpuInstancing& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtMeshGpuInstancing&
+  operator=(ExtensionExtMeshGpuInstancing&& rhs) noexcept = default;
+
   /**
    * @brief A dictionary object, where each key corresponds to instance
    * attribute and each value is the index of the accessor containing

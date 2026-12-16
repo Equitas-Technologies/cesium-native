@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionModelKhrMaterialsVariants final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_materials_variants";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelKhrMaterialsVariants() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelKhrMaterialsVariants() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelKhrMaterialsVariants(
+      const ExtensionModelKhrMaterialsVariants& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelKhrMaterialsVariants(
+      ExtensionModelKhrMaterialsVariants&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelKhrMaterialsVariants&
+  operator=(const ExtensionModelKhrMaterialsVariants& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelKhrMaterialsVariants&
+  operator=(ExtensionModelKhrMaterialsVariants&& rhs) noexcept = default;
+
   /**
    * @brief variants
    */

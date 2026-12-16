@@ -22,6 +22,28 @@ struct CESIUMGLTF_API MaterialPBRMetallicRoughness final
    */
   static constexpr const char* TypeName = "MaterialPBRMetallicRoughness";
 
+  /** @brief Creates an instance with default values. */
+  MaterialPBRMetallicRoughness() = default;
+
+  /** @brief Destroys this instance. */
+  ~MaterialPBRMetallicRoughness() = default;
+
+  /** @brief Creates a copy of another instance. */
+  MaterialPBRMetallicRoughness(const MaterialPBRMetallicRoughness& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  MaterialPBRMetallicRoughness(MaterialPBRMetallicRoughness&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  MaterialPBRMetallicRoughness&
+  operator=(const MaterialPBRMetallicRoughness& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  MaterialPBRMetallicRoughness&
+  operator=(MaterialPBRMetallicRoughness&& rhs) noexcept = default;
+
   /**
    * @brief The factors for the base color of the material.
    *

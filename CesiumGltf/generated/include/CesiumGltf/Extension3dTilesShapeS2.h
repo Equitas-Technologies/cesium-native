@@ -21,6 +21,26 @@ struct CESIUMGLTF_API Extension3dTilesShapeS2 final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_shape_s2";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesShapeS2() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesShapeS2() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesShapeS2(const Extension3dTilesShapeS2& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesShapeS2(Extension3dTilesShapeS2&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesShapeS2&
+  operator=(const Extension3dTilesShapeS2& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesShapeS2&
+  operator=(Extension3dTilesShapeS2&& rhs) noexcept = default;
+
   /**
    * @brief A hexadecimal representation of the S2CellId. Tokens shall be
    * lower-case, shall not contain whitespace and shall have trailing zeros

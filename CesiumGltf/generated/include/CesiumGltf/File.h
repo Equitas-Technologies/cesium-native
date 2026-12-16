@@ -22,6 +22,24 @@ struct CESIUMGLTF_API File final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "File";
 
+  /** @brief Creates an instance with default values. */
+  File() = default;
+
+  /** @brief Destroys this instance. */
+  ~File() = default;
+
+  /** @brief Creates a copy of another instance. */
+  File(const File& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  File(File&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  File& operator=(const File& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  File& operator=(File&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The media type or MIME type of the external file.
    */

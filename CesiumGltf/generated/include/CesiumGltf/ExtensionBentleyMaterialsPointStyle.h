@@ -21,6 +21,28 @@ struct CESIUMGLTF_API ExtensionBentleyMaterialsPointStyle final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "BENTLEY_materials_point_style";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionBentleyMaterialsPointStyle() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionBentleyMaterialsPointStyle() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionBentleyMaterialsPointStyle(
+      const ExtensionBentleyMaterialsPointStyle& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionBentleyMaterialsPointStyle(
+      ExtensionBentleyMaterialsPointStyle&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionBentleyMaterialsPointStyle&
+  operator=(const ExtensionBentleyMaterialsPointStyle& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionBentleyMaterialsPointStyle&
+  operator=(ExtensionBentleyMaterialsPointStyle&& rhs) noexcept = default;
+
   /**
    * @brief Diameter of the point in screen pixels. Must be > 0.
    */

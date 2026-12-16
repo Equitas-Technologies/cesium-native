@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API Content : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Content";
 
+  /** @brief Creates an instance with default values. */
+  Content() = default;
+
+  /** @brief Destroys this instance. */
+  ~Content() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Content(const Content& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Content(Content&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Content& operator=(const Content& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Content& operator=(Content&& rhs) noexcept = default;
+
   /**
    * @brief An optional bounding volume that tightly encloses tile content.
    * tile.boundingVolume provides spatial coherence and

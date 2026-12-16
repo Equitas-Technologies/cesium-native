@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionMeshPrimitiveExtStructuralMetadata final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_structural_metadata";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMeshPrimitiveExtStructuralMetadata() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMeshPrimitiveExtStructuralMetadata() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMeshPrimitiveExtStructuralMetadata(
+      const ExtensionMeshPrimitiveExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMeshPrimitiveExtStructuralMetadata(
+      ExtensionMeshPrimitiveExtStructuralMetadata&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMeshPrimitiveExtStructuralMetadata&
+  operator=(const ExtensionMeshPrimitiveExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMeshPrimitiveExtStructuralMetadata& operator=(
+      ExtensionMeshPrimitiveExtStructuralMetadata&& rhs) noexcept = default;
+
   /**
    * @brief An array of indexes of property textures in the root
    * `EXT_structural_metadata` object.

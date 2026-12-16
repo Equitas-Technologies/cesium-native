@@ -21,6 +21,28 @@ struct CESIUMGLTF_API ExtensionExtNodeVisibilityVolume final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_node_visibility_volume";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtNodeVisibilityVolume() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtNodeVisibilityVolume() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtNodeVisibilityVolume(
+      const ExtensionExtNodeVisibilityVolume& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtNodeVisibilityVolume(
+      ExtensionExtNodeVisibilityVolume&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtNodeVisibilityVolume&
+  operator=(const ExtensionExtNodeVisibilityVolume& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtNodeVisibilityVolume&
+  operator=(ExtensionExtNodeVisibilityVolume&& rhs) noexcept = default;
+
   /**
    * @brief The visibility bounding volume for the node.
    */

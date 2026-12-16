@@ -16,6 +16,24 @@ struct CESIUMGLTF_API Sphere final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Sphere";
 
+  /** @brief Creates an instance with default values. */
+  Sphere() = default;
+
+  /** @brief Destroys this instance. */
+  ~Sphere() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Sphere(const Sphere& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Sphere(Sphere&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Sphere& operator=(const Sphere& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Sphere& operator=(Sphere&& rhs) noexcept = default;
+
   /**
    * @brief The radius of the sphere.
    */

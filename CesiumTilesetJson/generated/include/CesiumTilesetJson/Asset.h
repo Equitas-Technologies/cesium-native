@@ -19,6 +19,24 @@ struct CESIUMTILESETJSON_API Asset final
    */
   static constexpr const char* TypeName = "Asset";
 
+  /** @brief Creates an instance with default values. */
+  Asset() = default;
+
+  /** @brief Destroys this instance. */
+  ~Asset() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Asset(const Asset& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Asset(Asset&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Asset& operator=(const Asset& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Asset& operator=(Asset&& rhs) noexcept = default;
+
   /**
    * @brief The 3D Tiles version. The version defines the JSON schema for the
    * tileset JSON and the base set of tile formats.

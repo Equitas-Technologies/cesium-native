@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionNodeMaxarMeshVariants final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "MAXAR_mesh_variants";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionNodeMaxarMeshVariants() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionNodeMaxarMeshVariants() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionNodeMaxarMeshVariants(const ExtensionNodeMaxarMeshVariants& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionNodeMaxarMeshVariants(
+      ExtensionNodeMaxarMeshVariants&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionNodeMaxarMeshVariants&
+  operator=(const ExtensionNodeMaxarMeshVariants& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionNodeMaxarMeshVariants&
+  operator=(ExtensionNodeMaxarMeshVariants&& rhs) noexcept = default;
+
   /**
    * @brief A list of mesh to variant mappings
    */

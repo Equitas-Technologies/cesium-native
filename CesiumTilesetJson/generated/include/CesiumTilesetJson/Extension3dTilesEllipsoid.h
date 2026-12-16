@@ -23,6 +23,26 @@ struct CESIUMTILESETJSON_API Extension3dTilesEllipsoid final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_ellipsoid";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesEllipsoid() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesEllipsoid() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesEllipsoid(const Extension3dTilesEllipsoid& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesEllipsoid(Extension3dTilesEllipsoid&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesEllipsoid&
+  operator=(const Extension3dTilesEllipsoid& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesEllipsoid&
+  operator=(Extension3dTilesEllipsoid&& rhs) noexcept = default;
+
   /**
    * @brief Name of the body the ellipsoid represents, or 'none'
    */

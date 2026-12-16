@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionExtVoxelsExtStructuralMetadata final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_structural_metadata";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtVoxelsExtStructuralMetadata() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtVoxelsExtStructuralMetadata() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtVoxelsExtStructuralMetadata(
+      const ExtensionExtVoxelsExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtVoxelsExtStructuralMetadata(
+      ExtensionExtVoxelsExtStructuralMetadata&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtVoxelsExtStructuralMetadata&
+  operator=(const ExtensionExtVoxelsExtStructuralMetadata& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtVoxelsExtStructuralMetadata&
+  operator=(ExtensionExtVoxelsExtStructuralMetadata&& rhs) noexcept = default;
+
   /**
    * @brief An array of indexes of property attributes in the root
    * `EXT_structural_metadata` object.

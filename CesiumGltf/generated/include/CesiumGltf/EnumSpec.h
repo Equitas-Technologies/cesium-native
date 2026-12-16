@@ -20,6 +20,21 @@ struct CESIUMGLTF_API EnumSpec : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Enum";
 
+  /** @brief Destroys this instance. */
+  ~EnumSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  EnumSpec(const EnumSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  EnumSpec(EnumSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  EnumSpec& operator=(const EnumSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  EnumSpec& operator=(EnumSpec&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The type of the integer enum value.
    */

@@ -20,6 +20,24 @@ struct CESIUMTILESETJSON_API BufferView final
    */
   static constexpr const char* TypeName = "BufferView";
 
+  /** @brief Creates an instance with default values. */
+  BufferView() = default;
+
+  /** @brief Destroys this instance. */
+  ~BufferView() = default;
+
+  /** @brief Creates a copy of another instance. */
+  BufferView(const BufferView& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  BufferView(BufferView&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  BufferView& operator=(const BufferView& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  BufferView& operator=(BufferView&& rhs) noexcept = default;
+
   /**
    * @brief The index of the buffer.
    */

@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API PropertyStatistics final
    */
   static constexpr const char* TypeName = "PropertyStatistics";
 
+  /** @brief Creates an instance with default values. */
+  PropertyStatistics() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyStatistics() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyStatistics(const PropertyStatistics& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyStatistics(PropertyStatistics&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyStatistics& operator=(const PropertyStatistics& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyStatistics& operator=(PropertyStatistics&& rhs) noexcept = default;
+
   /**
    * @brief The minimum property value occurring in the tileset. Only applicable
    * to `SCALAR`, `VECN`, and `MATN` types. This is the minimum of all property

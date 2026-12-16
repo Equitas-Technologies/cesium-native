@@ -13,6 +13,31 @@ namespace CesiumUtility {
  * @brief The base class for objects that have extensions and extras.
  */
 struct CESIUMUTILITY_API ExtensibleObject {
+  /** @brief Creates an object with no extensions or extras. */
+  ExtensibleObject() = default;
+
+  /** @brief Destroys this object. */
+  ~ExtensibleObject() = default;
+
+  /** @brief Creates a copy of another object. */
+  ExtensibleObject(const ExtensibleObject& rhs) = default;
+
+  /**
+   * @brief Moves another object into a new one.
+   *
+   * This is `noexcept` even where the standard library's `std::map` and
+   * `std::unordered_map` move constructors are not (as in MSVC's, which
+   * allocate), so that containers such as `std::vector` move derived objects
+   * instead of copying them.
+   */
+  ExtensibleObject(ExtensibleObject&& rhs) noexcept = default;
+
+  /** @brief Copies another object into this one. */
+  ExtensibleObject& operator=(const ExtensibleObject& rhs) = default;
+
+  /** @brief Moves another object into this one. */
+  ExtensibleObject& operator=(ExtensibleObject&& rhs) noexcept = default;
+
   /**
    * @brief Checks if an extension exists given its static type.
    *

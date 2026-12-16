@@ -23,6 +23,28 @@ struct CESIUMGLTF_API Extension3dTilesImplicitTiling final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_implicit_tiling";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesImplicitTiling() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesImplicitTiling() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesImplicitTiling(const Extension3dTilesImplicitTiling& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesImplicitTiling(
+      Extension3dTilesImplicitTiling&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesImplicitTiling&
+  operator=(const Extension3dTilesImplicitTiling& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesImplicitTiling&
+  operator=(Extension3dTilesImplicitTiling&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Either QUADTREE or OCTREE. See Subdivision scheme.
    */

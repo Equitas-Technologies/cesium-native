@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Mesh final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Mesh";
 
+  /** @brief Creates an instance with default values. */
+  Mesh() = default;
+
+  /** @brief Destroys this instance. */
+  ~Mesh() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Mesh(const Mesh& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Mesh(Mesh&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Mesh& operator=(const Mesh& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Mesh& operator=(Mesh&& rhs) noexcept = default;
+
   /**
    * @brief An array of primitives, each defining geometry to be rendered.
    */

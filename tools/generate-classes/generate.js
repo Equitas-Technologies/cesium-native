@@ -123,6 +123,8 @@ function generate(options, schema, writers) {
                 ${thisConfig.extensionName ? `/** @brief The official name of the extension. This should be the same as its key in the \`extensions\` object. */
                 static constexpr const char* ExtensionName = "${thisConfig.extensionName}";` : ""}
 
+                ${indent(specialMembers(name, thisConfig.toBeInherited), 16)}
+
                 ${indent(localTypes.join("\n\n"), 16)}
 
                 ${indent(
@@ -687,6 +689,39 @@ function formatWriterPropertyImpl(property) {
   }
 
   return result;
+}
+
+// Declares the copy and move operations explicitly so that the moves can be
+// noexcept. Without this, a generated class is only nothrow movable if all of
+// its members are, and MSVC's std::map and std::unordered_map move
+// constructors are not noexcept (they allocate). std::vector then copies
+// elements instead of moving them when it grows. A Spec class keeps its
+// protected default constructor (see protectedSpecConstructor).
+function specialMembers(name, isSpec) {
+  const className = isSpec ? `${name}Spec` : name;
+  const defaultConstructor = isSpec
+    ? ""
+    : `
+      /** @brief Creates an instance with default values. */
+      ${className}() = default;
+    `;
+  return `
+    ${defaultConstructor}
+    /** @brief Destroys this instance. */
+    ~${className}() = default;
+
+    /** @brief Creates a copy of another instance. */
+    ${className}(const ${className}& rhs) = default;
+
+    /** @brief Moves another instance into a new one. */
+    ${className}(${className}&& rhs) noexcept = default;
+
+    /** @brief Copies another instance into this one. */
+    ${className}& operator=(const ${className}& rhs) = default;
+
+    /** @brief Moves another instance into this one. */
+    ${className}& operator=(${className}&& rhs) noexcept = default;
+  `;
 }
 
 function protectedSpecConstructor(name) {

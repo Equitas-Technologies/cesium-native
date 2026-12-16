@@ -21,6 +21,28 @@ struct CESIUMTILESETJSON_API Extension3dTilesBoundingVolumeS2 final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_bounding_volume_S2";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesBoundingVolumeS2() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesBoundingVolumeS2() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesBoundingVolumeS2(
+      const Extension3dTilesBoundingVolumeS2& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesBoundingVolumeS2(
+      Extension3dTilesBoundingVolumeS2&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesBoundingVolumeS2&
+  operator=(const Extension3dTilesBoundingVolumeS2& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesBoundingVolumeS2&
+  operator=(Extension3dTilesBoundingVolumeS2&& rhs) noexcept = default;
+
   /**
    * @brief A hexadecimal representation of the S2CellId. Tokens shall be
    * lower-case, shall not contain whitespace and shall have trailing zeros

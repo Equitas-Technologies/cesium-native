@@ -15,6 +15,24 @@ struct CESIUMGLTF_API Layer final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Layer";
 
+  /** @brief Creates an instance with default values. */
+  Layer() = default;
+
+  /** @brief Destroys this instance. */
+  ~Layer() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Layer(const Layer& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Layer(Layer&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Layer& operator=(const Layer& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Layer& operator=(Layer&& rhs) noexcept = default;
+
   /**
    * @brief Calculates the size in bytes of this object, including the contents
    * of all collections, pointers, and strings. This will NOT include the size

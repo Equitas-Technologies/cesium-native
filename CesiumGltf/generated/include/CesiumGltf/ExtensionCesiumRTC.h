@@ -21,6 +21,24 @@ struct CESIUMGLTF_API ExtensionCesiumRTC final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "CESIUM_RTC";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionCesiumRTC() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionCesiumRTC() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionCesiumRTC(const ExtensionCesiumRTC& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionCesiumRTC(ExtensionCesiumRTC&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionCesiumRTC& operator=(const ExtensionCesiumRTC& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionCesiumRTC& operator=(ExtensionCesiumRTC&& rhs) noexcept = default;
+
   /**
    * @brief Center that vertex positions are relative to.
    */

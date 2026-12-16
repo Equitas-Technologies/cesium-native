@@ -22,6 +22,25 @@ struct CESIUMGLTF_API AccessorSparseValues final
    */
   static constexpr const char* TypeName = "AccessorSparseValues";
 
+  /** @brief Creates an instance with default values. */
+  AccessorSparseValues() = default;
+
+  /** @brief Destroys this instance. */
+  ~AccessorSparseValues() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AccessorSparseValues(const AccessorSparseValues& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AccessorSparseValues(AccessorSparseValues&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AccessorSparseValues& operator=(const AccessorSparseValues& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AccessorSparseValues&
+  operator=(AccessorSparseValues&& rhs) noexcept = default;
+
   /**
    * @brief The index of the bufferView with sparse values. The referenced
    * buffer view **MUST NOT** have its `target` or `byteStride` properties

@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API ClassProperty final
    */
   static constexpr const char* TypeName = "ClassProperty";
 
+  /** @brief Creates an instance with default values. */
+  ClassProperty() = default;
+
+  /** @brief Destroys this instance. */
+  ~ClassProperty() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ClassProperty(const ClassProperty& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ClassProperty(ClassProperty&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ClassProperty& operator=(const ClassProperty& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ClassProperty& operator=(ClassProperty&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The element type.
    */

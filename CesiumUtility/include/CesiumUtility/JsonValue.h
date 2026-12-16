@@ -192,6 +192,27 @@ public:
   JsonValue(std::initializer_list<JsonValue> v)
       : value(std::vector<JsonValue>(v)) {}
 
+  /** @brief Creates a copy of another JSON value. */
+  JsonValue(const JsonValue& rhs) = default;
+
+  /**
+   * @brief Moves another JSON value into a new one.
+   *
+   * This is `noexcept` even where the standard library's `std::map` move
+   * constructor is not (as in MSVC's, which allocates), so that containers
+   * such as `std::vector` move `JsonValue` instances instead of copying them.
+   */
+  JsonValue(JsonValue&& rhs) noexcept = default;
+
+  /** @brief Copies another JSON value into this one. */
+  JsonValue& operator=(const JsonValue& rhs) = default;
+
+  /** @brief Moves another JSON value into this one. */
+  JsonValue& operator=(JsonValue&& rhs) noexcept = default;
+
+  /** @brief Destroys this JSON value. */
+  ~JsonValue() = default;
+
   /**
    * @brief Creates an JSON value from the given initializer list.
    */

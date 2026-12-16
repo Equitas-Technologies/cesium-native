@@ -24,6 +24,24 @@ struct CESIUMGLTF_API Shape final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Shape";
 
+  /** @brief Creates an instance with default values. */
+  Shape() = default;
+
+  /** @brief Destroys this instance. */
+  ~Shape() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Shape(const Shape& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Shape(Shape&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Shape& operator=(const Shape& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Shape& operator=(Shape&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The type of shape this shape object represents. If
    * any properties are explicitly specified for the shape, the shape properties

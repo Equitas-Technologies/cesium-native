@@ -20,6 +20,28 @@ struct CESIUMGLTF_API ExtensionExtImplicitCylinderRegion final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_implicit_cylinder_region";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtImplicitCylinderRegion() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtImplicitCylinderRegion() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtImplicitCylinderRegion(
+      const ExtensionExtImplicitCylinderRegion& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtImplicitCylinderRegion(
+      ExtensionExtImplicitCylinderRegion&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtImplicitCylinderRegion&
+  operator=(const ExtensionExtImplicitCylinderRegion& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtImplicitCylinderRegion&
+  operator=(ExtensionExtImplicitCylinderRegion&& rhs) noexcept = default;
+
   /**
    * @brief The inner radius of the cylinder region along the X and Z axes, in
    * meters.

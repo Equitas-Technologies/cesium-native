@@ -19,6 +19,28 @@ struct CESIUMGLTF_API ExtensionModelMaxarMeshVariantsValue final
   static constexpr const char* TypeName =
       "ExtensionModelMaxarMeshVariantsValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelMaxarMeshVariantsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelMaxarMeshVariantsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelMaxarMeshVariantsValue(
+      const ExtensionModelMaxarMeshVariantsValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelMaxarMeshVariantsValue(
+      ExtensionModelMaxarMeshVariantsValue&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelMaxarMeshVariantsValue&
+  operator=(const ExtensionModelMaxarMeshVariantsValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelMaxarMeshVariantsValue&
+  operator=(ExtensionModelMaxarMeshVariantsValue&& rhs) noexcept = default;
+
   /**
    * @brief The name of the mesh variant
    */

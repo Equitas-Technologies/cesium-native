@@ -22,6 +22,26 @@ struct CESIUMGLTF_API ExtensionExtGeospatialCrs final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_geospatial_crs";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtGeospatialCrs() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtGeospatialCrs() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtGeospatialCrs(const ExtensionExtGeospatialCrs& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtGeospatialCrs(ExtensionExtGeospatialCrs&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtGeospatialCrs&
+  operator=(const ExtensionExtGeospatialCrs& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtGeospatialCrs&
+  operator=(ExtensionExtGeospatialCrs&& rhs) noexcept = default;
+
   /**
    * @brief The coordinate reference system format, whose value must be defined
    * by additional extensions.

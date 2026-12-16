@@ -26,6 +26,26 @@ struct CESIUMGLTF_API Extension3dTilesSubtree final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_subtree";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesSubtree() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesSubtree() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesSubtree(const Extension3dTilesSubtree& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesSubtree(Extension3dTilesSubtree&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesSubtree&
+  operator=(const Extension3dTilesSubtree& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesSubtree&
+  operator=(Extension3dTilesSubtree&& rhs) noexcept = default;
+
   /**
    * @brief The availability of tiles in the subtree.
    *

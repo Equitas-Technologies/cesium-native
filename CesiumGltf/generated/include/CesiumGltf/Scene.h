@@ -18,6 +18,24 @@ struct CESIUMGLTF_API Scene final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Scene";
 
+  /** @brief Creates an instance with default values. */
+  Scene() = default;
+
+  /** @brief Destroys this instance. */
+  ~Scene() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Scene(const Scene& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Scene(Scene&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Scene& operator=(const Scene& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Scene& operator=(Scene&& rhs) noexcept = default;
+
   /**
    * @brief The indices of each root node.
    */

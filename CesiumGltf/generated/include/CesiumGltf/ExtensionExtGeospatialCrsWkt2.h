@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionExtGeospatialCrsWkt2 final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_geospatial_crs_wkt2";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtGeospatialCrsWkt2() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtGeospatialCrsWkt2() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtGeospatialCrsWkt2(const ExtensionExtGeospatialCrsWkt2& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtGeospatialCrsWkt2(ExtensionExtGeospatialCrsWkt2&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtGeospatialCrsWkt2&
+  operator=(const ExtensionExtGeospatialCrsWkt2& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtGeospatialCrsWkt2&
+  operator=(ExtensionExtGeospatialCrsWkt2&& rhs) noexcept = default;
+
   /**
    * @brief The Coordinate Reference System provided as a Well-Known Text
    * (version 2) string.

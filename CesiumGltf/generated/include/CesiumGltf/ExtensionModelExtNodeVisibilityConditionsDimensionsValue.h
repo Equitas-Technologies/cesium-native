@@ -21,6 +21,32 @@ struct CESIUMGLTF_API ExtensionModelExtNodeVisibilityConditionsDimensionsValue
   static constexpr const char* TypeName =
       "ExtensionModelExtNodeVisibilityConditionsDimensionsValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelExtNodeVisibilityConditionsDimensionsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelExtNodeVisibilityConditionsDimensionsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelExtNodeVisibilityConditionsDimensionsValue(
+      const ExtensionModelExtNodeVisibilityConditionsDimensionsValue& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelExtNodeVisibilityConditionsDimensionsValue(
+      ExtensionModelExtNodeVisibilityConditionsDimensionsValue&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelExtNodeVisibilityConditionsDimensionsValue& operator=(
+      const ExtensionModelExtNodeVisibilityConditionsDimensionsValue& rhs) =
+      default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelExtNodeVisibilityConditionsDimensionsValue& operator=(
+      ExtensionModelExtNodeVisibilityConditionsDimensionsValue&& rhs) noexcept =
+      default;
+
   /**
    * @brief The name of the property that is used for defining the condition.
    */

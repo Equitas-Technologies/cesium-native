@@ -17,6 +17,24 @@ struct CESIUMGLTF_API Sampler final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Sampler";
 
+  /** @brief Creates an instance with default values. */
+  Sampler() = default;
+
+  /** @brief Destroys this instance. */
+  ~Sampler() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Sampler(const Sampler& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Sampler(Sampler&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Sampler& operator=(const Sampler& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Sampler& operator=(Sampler&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Magnification filter.
    */

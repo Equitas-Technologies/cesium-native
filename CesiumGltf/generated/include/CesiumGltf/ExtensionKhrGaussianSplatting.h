@@ -21,6 +21,28 @@ struct CESIUMGLTF_API ExtensionKhrGaussianSplatting final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_gaussian_splatting";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrGaussianSplatting() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrGaussianSplatting() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrGaussianSplatting(const ExtensionKhrGaussianSplatting& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrGaussianSplatting(ExtensionKhrGaussianSplatting&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrGaussianSplatting&
+  operator=(const ExtensionKhrGaussianSplatting& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrGaussianSplatting&
+  operator=(ExtensionKhrGaussianSplatting&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The kernel used to generate the Gaussians.
    */

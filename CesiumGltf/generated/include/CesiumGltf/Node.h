@@ -28,6 +28,24 @@ struct CESIUMGLTF_API Node final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Node";
 
+  /** @brief Creates an instance with default values. */
+  Node() = default;
+
+  /** @brief Destroys this instance. */
+  ~Node() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Node(const Node& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Node(Node&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Node& operator=(const Node& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Node& operator=(Node&& rhs) noexcept = default;
+
   /**
    * @brief The bounding volume of the node.
    */

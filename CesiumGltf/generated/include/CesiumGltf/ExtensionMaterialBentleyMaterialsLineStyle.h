@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionMaterialBentleyMaterialsLineStyle final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "BENTLEY_materials_line_style";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMaterialBentleyMaterialsLineStyle() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMaterialBentleyMaterialsLineStyle() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMaterialBentleyMaterialsLineStyle(
+      const ExtensionMaterialBentleyMaterialsLineStyle& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMaterialBentleyMaterialsLineStyle(
+      ExtensionMaterialBentleyMaterialsLineStyle&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMaterialBentleyMaterialsLineStyle&
+  operator=(const ExtensionMaterialBentleyMaterialsLineStyle& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMaterialBentleyMaterialsLineStyle& operator=(
+      ExtensionMaterialBentleyMaterialsLineStyle&& rhs) noexcept = default;
+
   /**
    * @brief Width of the line in screen pixels.
    *

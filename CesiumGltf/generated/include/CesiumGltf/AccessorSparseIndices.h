@@ -20,6 +20,25 @@ struct CESIUMGLTF_API AccessorSparseIndices final
    */
   static constexpr const char* TypeName = "AccessorSparseIndices";
 
+  /** @brief Creates an instance with default values. */
+  AccessorSparseIndices() = default;
+
+  /** @brief Destroys this instance. */
+  ~AccessorSparseIndices() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AccessorSparseIndices(const AccessorSparseIndices& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AccessorSparseIndices(AccessorSparseIndices&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AccessorSparseIndices& operator=(const AccessorSparseIndices& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AccessorSparseIndices&
+  operator=(AccessorSparseIndices&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The indices data type.
    */

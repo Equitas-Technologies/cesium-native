@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionModelKhrLightsPunctual final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_lights_punctual";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelKhrLightsPunctual() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelKhrLightsPunctual() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelKhrLightsPunctual(const ExtensionModelKhrLightsPunctual& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelKhrLightsPunctual(
+      ExtensionModelKhrLightsPunctual&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelKhrLightsPunctual&
+  operator=(const ExtensionModelKhrLightsPunctual& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelKhrLightsPunctual&
+  operator=(ExtensionModelKhrLightsPunctual&& rhs) noexcept = default;
+
   /**
    * @brief lights
    */

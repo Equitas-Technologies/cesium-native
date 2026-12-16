@@ -20,6 +20,24 @@ struct CESIUMGLTF_API FeatureId final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "FeatureId";
 
+  /** @brief Creates an instance with default values. */
+  FeatureId() = default;
+
+  /** @brief Destroys this instance. */
+  ~FeatureId() = default;
+
+  /** @brief Creates a copy of another instance. */
+  FeatureId(const FeatureId& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  FeatureId(FeatureId&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  FeatureId& operator=(const FeatureId& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  FeatureId& operator=(FeatureId&& rhs) noexcept = default;
+
   /**
    * @brief The number of unique features in the attribute or texture.
    */

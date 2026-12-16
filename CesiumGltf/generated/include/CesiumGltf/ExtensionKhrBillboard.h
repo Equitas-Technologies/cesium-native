@@ -22,6 +22,25 @@ struct CESIUMGLTF_API ExtensionKhrBillboard final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_billboard";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrBillboard() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrBillboard() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrBillboard(const ExtensionKhrBillboard& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrBillboard(ExtensionKhrBillboard&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrBillboard& operator=(const ExtensionKhrBillboard& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrBillboard&
+  operator=(ExtensionKhrBillboard&& rhs) noexcept = default;
+
   /**
    * @brief Known values for rotationAxis
    */

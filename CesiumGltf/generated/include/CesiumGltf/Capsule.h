@@ -18,6 +18,24 @@ struct CESIUMGLTF_API Capsule final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Capsule";
 
+  /** @brief Creates an instance with default values. */
+  Capsule() = default;
+
+  /** @brief Destroys this instance. */
+  ~Capsule() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Capsule(const Capsule& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Capsule(Capsule&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Capsule& operator=(const Capsule& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Capsule& operator=(Capsule&& rhs) noexcept = default;
+
   /**
    * @brief The distance between the centers of the two capping spheres of
    * capsule, also known as the mid-height.

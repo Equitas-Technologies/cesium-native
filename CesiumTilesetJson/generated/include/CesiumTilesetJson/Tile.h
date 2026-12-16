@@ -24,6 +24,24 @@ struct CESIUMTILESETJSON_API Tile final
    */
   static constexpr const char* TypeName = "Tile";
 
+  /** @brief Creates an instance with default values. */
+  Tile() = default;
+
+  /** @brief Destroys this instance. */
+  ~Tile() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Tile(const Tile& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Tile(Tile&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Tile& operator=(const Tile& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Tile& operator=(Tile&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Specifies if additive or replacement refinement is
    * used when traversing the tileset for rendering. This property is required

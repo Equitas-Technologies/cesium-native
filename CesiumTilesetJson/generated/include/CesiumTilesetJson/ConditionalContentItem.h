@@ -20,6 +20,26 @@ struct CESIUMTILESETJSON_API ConditionalContentItem final : public Content {
    */
   static constexpr const char* TypeName = "ConditionalContentItem";
 
+  /** @brief Creates an instance with default values. */
+  ConditionalContentItem() = default;
+
+  /** @brief Destroys this instance. */
+  ~ConditionalContentItem() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ConditionalContentItem(const ConditionalContentItem& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ConditionalContentItem(ConditionalContentItem&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ConditionalContentItem&
+  operator=(const ConditionalContentItem& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ConditionalContentItem&
+  operator=(ConditionalContentItem&& rhs) noexcept = default;
+
   /**
    * @brief Properties that define the conditions based on which the item can
    * become active. The names of these properties correspond to the 'dimensions'

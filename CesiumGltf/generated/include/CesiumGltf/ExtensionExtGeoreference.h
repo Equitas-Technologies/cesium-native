@@ -22,6 +22,26 @@ struct CESIUMGLTF_API ExtensionExtGeoreference final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_georeference";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtGeoreference() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtGeoreference() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtGeoreference(const ExtensionExtGeoreference& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtGeoreference(ExtensionExtGeoreference&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtGeoreference&
+  operator=(const ExtensionExtGeoreference& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtGeoreference&
+  operator=(ExtensionExtGeoreference&& rhs) noexcept = default;
+
   /**
    * @brief Longitude in degrees.
    */

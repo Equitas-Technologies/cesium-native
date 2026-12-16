@@ -18,6 +18,24 @@ struct CESIUMTILESETJSON_API Subtrees final
    */
   static constexpr const char* TypeName = "Subtrees";
 
+  /** @brief Creates an instance with default values. */
+  Subtrees() = default;
+
+  /** @brief Destroys this instance. */
+  ~Subtrees() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Subtrees(const Subtrees& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Subtrees(Subtrees&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Subtrees& operator=(const Subtrees& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Subtrees& operator=(Subtrees&& rhs) noexcept = default;
+
   /**
    * @brief A URI with embedded expressions that describes the resource that is associated with an implicit tile in an implicit tileset. Allowed expressions are `{level}`, `{x}`, `{y}`, and `{z}`. `{level}` is substituted with the level of the node, `{x}` is substituted with the x index of the node within the level, and `{y}` is substituted with the y index of the node within the level. `{z}` may only be given when the subdivision scheme is `OCTREE`, and it is substituted with the z index of the node within the level.
    */

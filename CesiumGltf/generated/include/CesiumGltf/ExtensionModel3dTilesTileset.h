@@ -19,6 +19,28 @@ struct CESIUMGLTF_API ExtensionModel3dTilesTileset final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_tileset";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModel3dTilesTileset() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModel3dTilesTileset() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModel3dTilesTileset(const ExtensionModel3dTilesTileset& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModel3dTilesTileset(ExtensionModel3dTilesTileset&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModel3dTilesTileset&
+  operator=(const ExtensionModel3dTilesTileset& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModel3dTilesTileset&
+  operator=(ExtensionModel3dTilesTileset&& rhs) noexcept = default;
+
   /**
    * @brief A nonnegative number that defines the error, in meters, that
    * determines if the tileset is rendered.

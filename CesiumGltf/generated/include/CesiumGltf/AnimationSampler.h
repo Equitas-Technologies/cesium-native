@@ -20,6 +20,24 @@ struct CESIUMGLTF_API AnimationSampler final
    */
   static constexpr const char* TypeName = "AnimationSampler";
 
+  /** @brief Creates an instance with default values. */
+  AnimationSampler() = default;
+
+  /** @brief Destroys this instance. */
+  ~AnimationSampler() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AnimationSampler(const AnimationSampler& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AnimationSampler(AnimationSampler&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AnimationSampler& operator=(const AnimationSampler& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AnimationSampler& operator=(AnimationSampler&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Interpolation algorithm.
    */

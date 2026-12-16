@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Cylinder final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Cylinder";
 
+  /** @brief Creates an instance with default values. */
+  Cylinder() = default;
+
+  /** @brief Destroys this instance. */
+  ~Cylinder() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Cylinder(const Cylinder& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Cylinder(Cylinder&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Cylinder& operator=(const Cylinder& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Cylinder& operator=(Cylinder&& rhs) noexcept = default;
+
   /**
    * @brief The height of the cylinder, centered along the Y axis.
    */

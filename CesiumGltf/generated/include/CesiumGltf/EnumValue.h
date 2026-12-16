@@ -19,6 +19,24 @@ struct CESIUMGLTF_API EnumValue final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "EnumValue";
 
+  /** @brief Creates an instance with default values. */
+  EnumValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~EnumValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  EnumValue(const EnumValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  EnumValue(EnumValue&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  EnumValue& operator=(const EnumValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  EnumValue& operator=(EnumValue&& rhs) noexcept = default;
+
   /**
    * @brief The name of the enum value.
    */

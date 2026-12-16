@@ -17,6 +17,24 @@ struct CESIUMGLTF_API Texture final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Texture";
 
+  /** @brief Creates an instance with default values. */
+  Texture() = default;
+
+  /** @brief Destroys this instance. */
+  ~Texture() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Texture(const Texture& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Texture(Texture&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Texture& operator=(const Texture& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Texture& operator=(Texture&& rhs) noexcept = default;
+
   /**
    * @brief The index of the sampler used by this texture. When undefined, a
    * sampler with repeat wrapping and auto filtering **SHOULD** be used.

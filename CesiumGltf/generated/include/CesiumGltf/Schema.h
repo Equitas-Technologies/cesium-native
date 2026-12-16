@@ -21,6 +21,24 @@ struct CESIUMGLTF_API Schema final : public CesiumUtility::SharedAsset<Schema> {
    */
   static constexpr const char* TypeName = "Schema";
 
+  /** @brief Creates an instance with default values. */
+  Schema() = default;
+
+  /** @brief Destroys this instance. */
+  ~Schema() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Schema(const Schema& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Schema(Schema&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Schema& operator=(const Schema& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Schema& operator=(Schema&& rhs) noexcept = default;
+
   /**
    * @brief Unique identifier for the schema. Schema IDs must be alphanumeric
    * identifiers matching the regular expression `^[a-zA-Z_][a-zA-Z0-9_]*$`.

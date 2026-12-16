@@ -16,6 +16,28 @@ struct CESIUMGLTF_API ExtensionKhrImplicitShapesCapsule final
    */
   static constexpr const char* TypeName = "ExtensionKhrImplicitShapesCapsule";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrImplicitShapesCapsule() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrImplicitShapesCapsule() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrImplicitShapesCapsule(
+      const ExtensionKhrImplicitShapesCapsule& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrImplicitShapesCapsule(
+      ExtensionKhrImplicitShapesCapsule&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrImplicitShapesCapsule&
+  operator=(const ExtensionKhrImplicitShapesCapsule& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrImplicitShapesCapsule&
+  operator=(ExtensionKhrImplicitShapesCapsule&& rhs) noexcept = default;
+
   /**
    * @brief The distance between the centers of the two capping spheres of
    * capsule.

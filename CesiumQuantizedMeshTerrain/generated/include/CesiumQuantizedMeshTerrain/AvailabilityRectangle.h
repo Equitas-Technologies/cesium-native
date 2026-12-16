@@ -18,6 +18,25 @@ struct CESIUMQUANTIZEDMESHTERRAIN_API AvailabilityRectangle final
    */
   static constexpr const char* TypeName = "AvailabilityRectangle";
 
+  /** @brief Creates an instance with default values. */
+  AvailabilityRectangle() = default;
+
+  /** @brief Destroys this instance. */
+  ~AvailabilityRectangle() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AvailabilityRectangle(const AvailabilityRectangle& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AvailabilityRectangle(AvailabilityRectangle&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AvailabilityRectangle& operator=(const AvailabilityRectangle& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AvailabilityRectangle&
+  operator=(AvailabilityRectangle&& rhs) noexcept = default;
+
   /**
    * @brief The index of the start tile in the X direction.
    */

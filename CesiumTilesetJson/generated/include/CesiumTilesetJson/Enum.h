@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API Enum final
    */
   static constexpr const char* TypeName = "Enum";
 
+  /** @brief Creates an instance with default values. */
+  Enum() = default;
+
+  /** @brief Destroys this instance. */
+  ~Enum() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Enum(const Enum& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Enum(Enum&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Enum& operator=(const Enum& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Enum& operator=(Enum&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The type of the integer enum value.
    */

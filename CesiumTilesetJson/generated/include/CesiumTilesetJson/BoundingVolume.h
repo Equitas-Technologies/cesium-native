@@ -20,6 +20,24 @@ struct CESIUMTILESETJSON_API BoundingVolume final
    */
   static constexpr const char* TypeName = "BoundingVolume";
 
+  /** @brief Creates an instance with default values. */
+  BoundingVolume() = default;
+
+  /** @brief Destroys this instance. */
+  ~BoundingVolume() = default;
+
+  /** @brief Creates a copy of another instance. */
+  BoundingVolume(const BoundingVolume& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  BoundingVolume(BoundingVolume&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  BoundingVolume& operator=(const BoundingVolume& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  BoundingVolume& operator=(BoundingVolume&& rhs) noexcept = default;
+
   /**
    * @brief An array of 12 numbers that define an oriented bounding box. The
    * first three elements define the x, y, and z values for the center of the

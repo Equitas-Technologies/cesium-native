@@ -21,6 +21,28 @@ struct CESIUMGLTF_API ExtensionMeshPrimitiveBentleyMaterialsLineStyle final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "BENTLEY_materials_line_style";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMeshPrimitiveBentleyMaterialsLineStyle() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMeshPrimitiveBentleyMaterialsLineStyle() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMeshPrimitiveBentleyMaterialsLineStyle(
+      const ExtensionMeshPrimitiveBentleyMaterialsLineStyle& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMeshPrimitiveBentleyMaterialsLineStyle(
+      ExtensionMeshPrimitiveBentleyMaterialsLineStyle&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMeshPrimitiveBentleyMaterialsLineStyle& operator=(
+      const ExtensionMeshPrimitiveBentleyMaterialsLineStyle& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMeshPrimitiveBentleyMaterialsLineStyle& operator=(
+      ExtensionMeshPrimitiveBentleyMaterialsLineStyle&& rhs) noexcept = default;
+
   /**
    * @brief Calculates the size in bytes of this object, including the contents
    * of all collections, pointers, and strings. This will NOT include the size

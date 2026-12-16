@@ -19,6 +19,28 @@ struct CESIUMGLTF_API Extension3dTilesShapeCylinderRegion final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_shape_cylinder_region";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesShapeCylinderRegion() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesShapeCylinderRegion() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesShapeCylinderRegion(
+      const Extension3dTilesShapeCylinderRegion& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesShapeCylinderRegion(
+      Extension3dTilesShapeCylinderRegion&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesShapeCylinderRegion&
+  operator=(const Extension3dTilesShapeCylinderRegion& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesShapeCylinderRegion&
+  operator=(Extension3dTilesShapeCylinderRegion&& rhs) noexcept = default;
+
   /**
    * @brief The inner radius of the cylinder region along the X and Z axes, in
    * meters.

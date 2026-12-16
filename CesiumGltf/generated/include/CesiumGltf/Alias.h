@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Alias final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Alias";
 
+  /** @brief Creates an instance with default values. */
+  Alias() = default;
+
+  /** @brief Destroys this instance. */
+  ~Alias() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Alias(const Alias& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Alias(Alias&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Alias& operator=(const Alias& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Alias& operator=(Alias&& rhs) noexcept = default;
+
   /**
    * @brief String alias matched against an inner path.
    */

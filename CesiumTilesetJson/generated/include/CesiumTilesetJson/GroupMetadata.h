@@ -15,6 +15,24 @@ struct CESIUMTILESETJSON_API GroupMetadata final : public MetadataEntity {
    */
   static constexpr const char* TypeName = "GroupMetadata";
 
+  /** @brief Creates an instance with default values. */
+  GroupMetadata() = default;
+
+  /** @brief Destroys this instance. */
+  ~GroupMetadata() = default;
+
+  /** @brief Creates a copy of another instance. */
+  GroupMetadata(const GroupMetadata& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  GroupMetadata(GroupMetadata&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  GroupMetadata& operator=(const GroupMetadata& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  GroupMetadata& operator=(GroupMetadata&& rhs) noexcept = default;
+
   /**
    * @brief Calculates the size in bytes of this object, including the contents
    * of all collections, pointers, and strings. This will NOT include the size

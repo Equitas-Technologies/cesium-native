@@ -22,6 +22,24 @@ struct CESIUMGLTF_API PropertyAttribute final
    */
   static constexpr const char* TypeName = "PropertyAttribute";
 
+  /** @brief Creates an instance with default values. */
+  PropertyAttribute() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyAttribute() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyAttribute(const PropertyAttribute& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyAttribute(PropertyAttribute&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyAttribute& operator=(const PropertyAttribute& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyAttribute& operator=(PropertyAttribute&& rhs) noexcept = default;
+
   /**
    * @brief The name of the property attribute, e.g. for display purposes.
    */

@@ -22,6 +22,24 @@ struct CESIUMTILESETJSON_API ImplicitTiling final
    */
   static constexpr const char* TypeName = "ImplicitTiling";
 
+  /** @brief Creates an instance with default values. */
+  ImplicitTiling() = default;
+
+  /** @brief Destroys this instance. */
+  ~ImplicitTiling() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ImplicitTiling(const ImplicitTiling& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ImplicitTiling(ImplicitTiling&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ImplicitTiling& operator=(const ImplicitTiling& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ImplicitTiling& operator=(ImplicitTiling&& rhs) noexcept = default;
+
   /**
    * @brief Known values for A string describing the subdivision scheme used
    * within the tileset.

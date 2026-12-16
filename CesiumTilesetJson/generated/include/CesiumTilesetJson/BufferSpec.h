@@ -21,6 +21,21 @@ struct CESIUMTILESETJSON_API BufferSpec
    */
   static constexpr const char* TypeName = "Buffer";
 
+  /** @brief Destroys this instance. */
+  ~BufferSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  BufferSpec(const BufferSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  BufferSpec(BufferSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  BufferSpec& operator=(const BufferSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  BufferSpec& operator=(BufferSpec&& rhs) noexcept = default;
+
   /**
    * @brief The URI (or IRI) of the file that contains the binary buffer data.
    * Relative paths are relative to the file containing the buffer JSON. `uri`

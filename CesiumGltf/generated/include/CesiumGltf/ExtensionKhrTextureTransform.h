@@ -24,6 +24,28 @@ struct CESIUMGLTF_API ExtensionKhrTextureTransform final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_texture_transform";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrTextureTransform() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrTextureTransform() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrTextureTransform(const ExtensionKhrTextureTransform& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrTextureTransform(ExtensionKhrTextureTransform&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrTextureTransform&
+  operator=(const ExtensionKhrTextureTransform& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrTextureTransform&
+  operator=(ExtensionKhrTextureTransform&& rhs) noexcept = default;
+
   /**
    * @brief The offset of the UV coordinate origin as a factor of the texture
    * dimensions.

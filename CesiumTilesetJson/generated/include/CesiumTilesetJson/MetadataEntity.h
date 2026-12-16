@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API MetadataEntity
    */
   static constexpr const char* TypeName = "MetadataEntity";
 
+  /** @brief Creates an instance with default values. */
+  MetadataEntity() = default;
+
+  /** @brief Destroys this instance. */
+  ~MetadataEntity() = default;
+
+  /** @brief Creates a copy of another instance. */
+  MetadataEntity(const MetadataEntity& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  MetadataEntity(MetadataEntity&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  MetadataEntity& operator=(const MetadataEntity& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  MetadataEntity& operator=(MetadataEntity&& rhs) noexcept = default;
+
   /**
    * @brief The class that property values conform to. The value shall be a
    * class ID declared in the `classes` dictionary of the metadata schema.

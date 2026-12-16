@@ -21,6 +21,30 @@ struct CESIUMTILESETJSON_API Extension3dTilesContentConditionalDimensionsValue
   static constexpr const char* TypeName =
       "Extension3dTilesContentConditionalDimensionsValue";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesContentConditionalDimensionsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesContentConditionalDimensionsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesContentConditionalDimensionsValue(
+      const Extension3dTilesContentConditionalDimensionsValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesContentConditionalDimensionsValue(
+      Extension3dTilesContentConditionalDimensionsValue&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesContentConditionalDimensionsValue& operator=(
+      const Extension3dTilesContentConditionalDimensionsValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesContentConditionalDimensionsValue&
+  operator=(Extension3dTilesContentConditionalDimensionsValue&& rhs) noexcept =
+      default;
+
   /**
    * @brief The name of the property that is used for defining the condition, to
    * be used as one of the keys in the conditional content array items.

@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionCesiumPrimitiveOutline final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "CESIUM_primitive_outline";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionCesiumPrimitiveOutline() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionCesiumPrimitiveOutline() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionCesiumPrimitiveOutline(const ExtensionCesiumPrimitiveOutline& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionCesiumPrimitiveOutline(
+      ExtensionCesiumPrimitiveOutline&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionCesiumPrimitiveOutline&
+  operator=(const ExtensionCesiumPrimitiveOutline& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionCesiumPrimitiveOutline&
+  operator=(ExtensionCesiumPrimitiveOutline&& rhs) noexcept = default;
+
   /**
    * @brief The index of the accessor providing the list of highlighted lines at
    * the edge of this primitive's triangles.

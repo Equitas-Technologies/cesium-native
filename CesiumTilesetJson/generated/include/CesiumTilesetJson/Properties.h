@@ -16,6 +16,24 @@ struct CESIUMTILESETJSON_API Properties final
    */
   static constexpr const char* TypeName = "Properties";
 
+  /** @brief Creates an instance with default values. */
+  Properties() = default;
+
+  /** @brief Destroys this instance. */
+  ~Properties() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Properties(const Properties& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Properties(Properties&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Properties& operator=(const Properties& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Properties& operator=(Properties&& rhs) noexcept = default;
+
   /**
    * @brief The maximum value of this property of all the features in the
    * tileset. The maximum value shall not be smaller than the minimum value.

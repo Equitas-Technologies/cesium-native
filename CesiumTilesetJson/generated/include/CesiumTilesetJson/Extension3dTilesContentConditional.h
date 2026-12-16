@@ -24,6 +24,28 @@ struct CESIUMTILESETJSON_API Extension3dTilesContentConditional final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_content_conditional";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesContentConditional() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesContentConditional() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesContentConditional(
+      const Extension3dTilesContentConditional& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesContentConditional(
+      Extension3dTilesContentConditional&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesContentConditional&
+  operator=(const Extension3dTilesContentConditional& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesContentConditional&
+  operator=(Extension3dTilesContentConditional&& rhs) noexcept = default;
+
   /**
    * @brief The dimensions of the conditions, each consisting of the name and
    * domain of the respective property.

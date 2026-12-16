@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionModelMaxarMeshVariants final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "MAXAR_mesh_variants";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelMaxarMeshVariants() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelMaxarMeshVariants() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelMaxarMeshVariants(const ExtensionModelMaxarMeshVariants& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelMaxarMeshVariants(
+      ExtensionModelMaxarMeshVariants&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelMaxarMeshVariants&
+  operator=(const ExtensionModelMaxarMeshVariants& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelMaxarMeshVariants&
+  operator=(ExtensionModelMaxarMeshVariants&& rhs) noexcept = default;
+
   /**
    * @brief The index of the variant to load by default. The meshes that are
    * mapped to the default variant must represent the set of meshes initially

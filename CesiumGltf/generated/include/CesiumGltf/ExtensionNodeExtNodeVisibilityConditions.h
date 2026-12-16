@@ -25,6 +25,28 @@ struct CESIUMGLTF_API ExtensionNodeExtNodeVisibilityConditions final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_node_visibility_conditions";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionNodeExtNodeVisibilityConditions() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionNodeExtNodeVisibilityConditions() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionNodeExtNodeVisibilityConditions(
+      const ExtensionNodeExtNodeVisibilityConditions& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionNodeExtNodeVisibilityConditions(
+      ExtensionNodeExtNodeVisibilityConditions&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionNodeExtNodeVisibilityConditions&
+  operator=(const ExtensionNodeExtNodeVisibilityConditions& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionNodeExtNodeVisibilityConditions&
+  operator=(ExtensionNodeExtNodeVisibilityConditions&& rhs) noexcept = default;
+
   /**
    * @brief Properties that define the conditions based on which the 'visible'
    * flag becomes 'true'. The names of these properties correspond to the

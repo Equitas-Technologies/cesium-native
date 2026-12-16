@@ -18,6 +18,24 @@ struct CESIUMGLTF_API FeatureIdTexture final : public TextureInfo {
    */
   static constexpr const char* TypeName = "FeatureIdTexture";
 
+  /** @brief Creates an instance with default values. */
+  FeatureIdTexture() = default;
+
+  /** @brief Destroys this instance. */
+  ~FeatureIdTexture() = default;
+
+  /** @brief Creates a copy of another instance. */
+  FeatureIdTexture(const FeatureIdTexture& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  FeatureIdTexture(FeatureIdTexture&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  FeatureIdTexture& operator=(const FeatureIdTexture& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  FeatureIdTexture& operator=(FeatureIdTexture&& rhs) noexcept = default;
+
   /**
    * @brief Texture channels containing feature IDs, identified by index.
    * Feature IDs may be packed into multiple channels if a single channel does

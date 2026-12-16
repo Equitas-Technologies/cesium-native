@@ -20,6 +20,24 @@ struct CESIUMTILESETJSON_API ConditionalContent final
    */
   static constexpr const char* TypeName = "ConditionalContent";
 
+  /** @brief Creates an instance with default values. */
+  ConditionalContent() = default;
+
+  /** @brief Destroys this instance. */
+  ~ConditionalContent() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ConditionalContent(const ConditionalContent& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ConditionalContent(ConditionalContent&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ConditionalContent& operator=(const ConditionalContent& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ConditionalContent& operator=(ConditionalContent&& rhs) noexcept = default;
+
   /**
    * @brief The array of content objects that have additional conditions
    * associated with them, based on which they are activated.

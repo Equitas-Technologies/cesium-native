@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Animation final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Animation";
 
+  /** @brief Creates an instance with default values. */
+  Animation() = default;
+
+  /** @brief Destroys this instance. */
+  ~Animation() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Animation(const Animation& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Animation(Animation&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Animation& operator=(const Animation& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Animation& operator=(Animation&& rhs) noexcept = default;
+
   /**
    * @brief An array of animation channels. An animation channel combines an
    * animation sampler with a target property being animated. Different channels

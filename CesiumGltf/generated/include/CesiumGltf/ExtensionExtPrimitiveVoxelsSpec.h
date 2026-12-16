@@ -27,6 +27,25 @@ struct CESIUMGLTF_API ExtensionExtPrimitiveVoxelsSpec
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_primitive_voxels";
 
+  /** @brief Destroys this instance. */
+  ~ExtensionExtPrimitiveVoxelsSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtPrimitiveVoxelsSpec(const ExtensionExtPrimitiveVoxelsSpec& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtPrimitiveVoxelsSpec(
+      ExtensionExtPrimitiveVoxelsSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtPrimitiveVoxelsSpec&
+  operator=(const ExtensionExtPrimitiveVoxelsSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtPrimitiveVoxelsSpec&
+  operator=(ExtensionExtPrimitiveVoxelsSpec&& rhs) noexcept = default;
+
   /**
    * @brief The index of the shape in `KHR_implicit_shapes` that the voxel grid
    * adheres to.

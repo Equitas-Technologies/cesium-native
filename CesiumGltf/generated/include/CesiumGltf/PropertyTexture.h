@@ -22,6 +22,24 @@ struct CESIUMGLTF_API PropertyTexture final
    */
   static constexpr const char* TypeName = "PropertyTexture";
 
+  /** @brief Creates an instance with default values. */
+  PropertyTexture() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyTexture() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyTexture(const PropertyTexture& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyTexture(PropertyTexture&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyTexture& operator=(const PropertyTexture& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyTexture& operator=(PropertyTexture&& rhs) noexcept = default;
+
   /**
    * @brief The name of the property texture, e.g. for display purposes.
    */

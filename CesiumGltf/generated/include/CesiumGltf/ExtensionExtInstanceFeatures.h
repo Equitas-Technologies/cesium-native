@@ -22,6 +22,28 @@ struct CESIUMGLTF_API ExtensionExtInstanceFeatures final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_instance_features";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtInstanceFeatures() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtInstanceFeatures() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtInstanceFeatures(const ExtensionExtInstanceFeatures& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtInstanceFeatures(ExtensionExtInstanceFeatures&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtInstanceFeatures&
+  operator=(const ExtensionExtInstanceFeatures& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtInstanceFeatures&
+  operator=(ExtensionExtInstanceFeatures&& rhs) noexcept = default;
+
   /**
    * @brief An array of feature ID sets.
    */

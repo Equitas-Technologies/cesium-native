@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Asset final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Asset";
 
+  /** @brief Creates an instance with default values. */
+  Asset() = default;
+
+  /** @brief Destroys this instance. */
+  ~Asset() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Asset(const Asset& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Asset(Asset&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Asset& operator=(const Asset& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Asset& operator=(Asset&& rhs) noexcept = default;
+
   /**
    * @brief A copyright message suitable for display to credit the content
    * creator.

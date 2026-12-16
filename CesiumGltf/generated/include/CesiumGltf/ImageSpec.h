@@ -20,6 +20,21 @@ struct CESIUMGLTF_API ImageSpec : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Image";
 
+  /** @brief Destroys this instance. */
+  ~ImageSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ImageSpec(const ImageSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ImageSpec(ImageSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ImageSpec& operator=(const ImageSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ImageSpec& operator=(ImageSpec&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The image's media type. This field **MUST** be
    * defined when `bufferView` is defined.

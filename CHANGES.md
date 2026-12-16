@@ -2,11 +2,16 @@
 
 ### ? - ?
 
+##### Breaking Changes :mega:
+
+- Generated glTF, 3D Tiles and quantized-mesh classes now declare their constructors and assignment operators, so they are no longer aggregates and cannot be brace-initialized with member values. Default-construct them and assign the members instead.
+
 ##### Additions :tada:
 
 - Added an overload of `TextureView::sampleNearestPixel` that writes the sampled bytes into a caller-provided buffer instead of allocating a vector. `FeatureIdTextureView::getFeatureID` and `PropertyTexturePropertyView::getRaw` now use it, so they no longer allocate for every sample.
 - `WebMercatorProjection::MAXIMUM_LATITUDE` and `WebMercatorProjection::MAXIMUM_GLOBE_RECTANGLE` are now `constexpr`, like `GeographicProjection::MAXIMUM_GLOBE_RECTANGLE`. Previously they were computed when the library was loaded, so code in other translation units that read them during its own static initialization could see zero.
 - `Hash::combine` is now `constexpr` and `noexcept`, and is defined in the header so that it can be inlined. It returns the same values as before.
+- `JsonValue`, `ExtensibleObject` and all generated glTF, 3D Tiles and quantized-mesh classes now have `noexcept` move constructors and move assignment operators. With MSVC, whose `std::map` and `std::unordered_map` move constructors are not `noexcept`, these types were not nothrow movable, so `std::vector` copied them instead of moving them whenever it grew.
 
 ##### Fixes :wrench:
 

@@ -15,6 +15,28 @@ struct CESIUMGLTF_API MaterialOcclusionTextureInfo final : public TextureInfo {
    */
   static constexpr const char* TypeName = "MaterialOcclusionTextureInfo";
 
+  /** @brief Creates an instance with default values. */
+  MaterialOcclusionTextureInfo() = default;
+
+  /** @brief Destroys this instance. */
+  ~MaterialOcclusionTextureInfo() = default;
+
+  /** @brief Creates a copy of another instance. */
+  MaterialOcclusionTextureInfo(const MaterialOcclusionTextureInfo& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  MaterialOcclusionTextureInfo(MaterialOcclusionTextureInfo&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  MaterialOcclusionTextureInfo&
+  operator=(const MaterialOcclusionTextureInfo& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  MaterialOcclusionTextureInfo&
+  operator=(MaterialOcclusionTextureInfo&& rhs) noexcept = default;
+
   /**
    * @brief A scalar multiplier controlling the amount of occlusion applied.
    *

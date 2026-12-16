@@ -20,6 +20,24 @@ struct CESIUMGLTF_API AnimationChannel final
    */
   static constexpr const char* TypeName = "AnimationChannel";
 
+  /** @brief Creates an instance with default values. */
+  AnimationChannel() = default;
+
+  /** @brief Destroys this instance. */
+  ~AnimationChannel() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AnimationChannel(const AnimationChannel& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AnimationChannel(AnimationChannel&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AnimationChannel& operator=(const AnimationChannel& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AnimationChannel& operator=(AnimationChannel&& rhs) noexcept = default;
+
   /**
    * @brief The index of a sampler in this animation used to compute the value
    * for the target.

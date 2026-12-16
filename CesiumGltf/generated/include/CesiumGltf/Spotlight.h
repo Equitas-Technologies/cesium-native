@@ -15,6 +15,24 @@ struct CESIUMGLTF_API Spotlight final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Spotlight";
 
+  /** @brief Creates an instance with default values. */
+  Spotlight() = default;
+
+  /** @brief Destroys this instance. */
+  ~Spotlight() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Spotlight(const Spotlight& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Spotlight(Spotlight&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Spotlight& operator=(const Spotlight& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Spotlight& operator=(Spotlight&& rhs) noexcept = default;
+
   /**
    * @brief Angle in radians from centre of spotlight where falloff begins.
    */

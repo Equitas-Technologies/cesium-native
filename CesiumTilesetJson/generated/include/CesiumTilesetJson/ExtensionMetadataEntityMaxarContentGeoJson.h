@@ -23,6 +23,28 @@ struct CESIUMTILESETJSON_API ExtensionMetadataEntityMaxarContentGeoJson final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "MAXAR_content_geojson";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMetadataEntityMaxarContentGeoJson() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMetadataEntityMaxarContentGeoJson() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMetadataEntityMaxarContentGeoJson(
+      const ExtensionMetadataEntityMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMetadataEntityMaxarContentGeoJson(
+      ExtensionMetadataEntityMaxarContentGeoJson&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMetadataEntityMaxarContentGeoJson&
+  operator=(const ExtensionMetadataEntityMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMetadataEntityMaxarContentGeoJson& operator=(
+      ExtensionMetadataEntityMaxarContentGeoJson&& rhs) noexcept = default;
+
   /**
    * @brief The URI (or IRI) of the external schema file for feature metadata.
    */

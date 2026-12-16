@@ -27,6 +27,24 @@ struct CESIUMGLTF_API ExtensionExtVoxels final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_voxels";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtVoxels() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtVoxels() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtVoxels(const ExtensionExtVoxels& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtVoxels(ExtensionExtVoxels&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtVoxels& operator=(const ExtensionExtVoxels& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtVoxels& operator=(ExtensionExtVoxels&& rhs) noexcept = default;
+
   /**
    * @brief Dimensions of the voxel grid. The values are interpreted with
    * respect to the shape indicated by `shape`.

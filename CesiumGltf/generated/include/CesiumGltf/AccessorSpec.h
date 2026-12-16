@@ -21,6 +21,21 @@ struct CESIUMGLTF_API AccessorSpec : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Accessor";
 
+  /** @brief Destroys this instance. */
+  ~AccessorSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AccessorSpec(const AccessorSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AccessorSpec(AccessorSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AccessorSpec& operator=(const AccessorSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AccessorSpec& operator=(AccessorSpec&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The datatype of the accessor's components.
    */

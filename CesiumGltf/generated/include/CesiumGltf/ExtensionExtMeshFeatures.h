@@ -22,6 +22,26 @@ struct CESIUMGLTF_API ExtensionExtMeshFeatures final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_mesh_features";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtMeshFeatures() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtMeshFeatures() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtMeshFeatures(const ExtensionExtMeshFeatures& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtMeshFeatures(ExtensionExtMeshFeatures&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtMeshFeatures&
+  operator=(const ExtensionExtMeshFeatures& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtMeshFeatures&
+  operator=(ExtensionExtMeshFeatures&& rhs) noexcept = default;
+
   /**
    * @brief An array of feature ID sets.
    */

@@ -22,6 +22,32 @@ struct CESIUMGLTF_API ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue
   static constexpr const char* TypeName =
       "ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue(
+      const ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue(
+      ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue& operator=(
+      const ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue& rhs) =
+      default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue& operator=(
+      ExtensionMeshPrimitiveKhrMaterialsVariantsMappingsValue&& rhs) noexcept =
+      default;
+
   /**
    * @brief An array of variant index values.
    *

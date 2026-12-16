@@ -21,6 +21,28 @@ struct CESIUMGLTF_API ExtensionExtInstanceFeaturesFeatureId final
   static constexpr const char* TypeName =
       "ExtensionExtInstanceFeaturesFeatureId";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtInstanceFeaturesFeatureId() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtInstanceFeaturesFeatureId() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtInstanceFeaturesFeatureId(
+      const ExtensionExtInstanceFeaturesFeatureId& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtInstanceFeaturesFeatureId(
+      ExtensionExtInstanceFeaturesFeatureId&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtInstanceFeaturesFeatureId&
+  operator=(const ExtensionExtInstanceFeaturesFeatureId& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtInstanceFeaturesFeatureId&
+  operator=(ExtensionExtInstanceFeaturesFeatureId&& rhs) noexcept = default;
+
   /**
    * @brief The number of unique features in the attribute.
    */

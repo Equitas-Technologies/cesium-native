@@ -17,6 +17,24 @@ struct CESIUMGLTF_API CameraOrthographic final
    */
   static constexpr const char* TypeName = "CameraOrthographic";
 
+  /** @brief Creates an instance with default values. */
+  CameraOrthographic() = default;
+
+  /** @brief Destroys this instance. */
+  ~CameraOrthographic() = default;
+
+  /** @brief Creates a copy of another instance. */
+  CameraOrthographic(const CameraOrthographic& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  CameraOrthographic(CameraOrthographic&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  CameraOrthographic& operator=(const CameraOrthographic& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  CameraOrthographic& operator=(CameraOrthographic&& rhs) noexcept = default;
+
   /**
    * @brief The floating-point horizontal magnification of the view. This value
    * **MUST NOT** be equal to zero. This value **SHOULD NOT** be negative.

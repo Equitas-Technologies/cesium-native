@@ -21,6 +21,26 @@ struct CESIUMGLTF_API ExtensionExtMeshPolygon final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_mesh_polygon";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtMeshPolygon() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtMeshPolygon() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtMeshPolygon(const ExtensionExtMeshPolygon& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtMeshPolygon(ExtensionExtMeshPolygon&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtMeshPolygon&
+  operator=(const ExtensionExtMeshPolygon& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtMeshPolygon&
+  operator=(ExtensionExtMeshPolygon&& rhs) noexcept = default;
+
   /**
    * @brief Integer number of polygons encoded in the mesh primitive.
    */

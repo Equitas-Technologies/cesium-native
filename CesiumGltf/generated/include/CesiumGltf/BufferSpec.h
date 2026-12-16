@@ -19,6 +19,21 @@ struct CESIUMGLTF_API BufferSpec : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Buffer";
 
+  /** @brief Destroys this instance. */
+  ~BufferSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  BufferSpec(const BufferSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  BufferSpec(BufferSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  BufferSpec& operator=(const BufferSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  BufferSpec& operator=(BufferSpec&& rhs) noexcept = default;
+
   /**
    * @brief The index of the chunk that contains the buffer data.
    *

@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionKhrImplicitShapesShape final
    */
   static constexpr const char* TypeName = "ExtensionKhrImplicitShapesShape";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrImplicitShapesShape() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrImplicitShapesShape() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrImplicitShapesShape(const ExtensionKhrImplicitShapesShape& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrImplicitShapesShape(
+      ExtensionKhrImplicitShapesShape&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrImplicitShapesShape&
+  operator=(const ExtensionKhrImplicitShapesShape& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrImplicitShapesShape&
+  operator=(ExtensionKhrImplicitShapesShape&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Specifies the shape type.
    */

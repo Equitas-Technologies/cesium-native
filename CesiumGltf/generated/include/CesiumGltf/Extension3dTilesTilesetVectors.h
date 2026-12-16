@@ -21,6 +21,28 @@ struct CESIUMGLTF_API Extension3dTilesTilesetVectors final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_tileset_vectors";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesTilesetVectors() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesTilesetVectors() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesTilesetVectors(const Extension3dTilesTilesetVectors& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesTilesetVectors(
+      Extension3dTilesTilesetVectors&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesTilesetVectors&
+  operator=(const Extension3dTilesTilesetVectors& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesTilesetVectors&
+  operator=(Extension3dTilesTilesetVectors&& rhs) noexcept = default;
+
   /**
    * @brief Whether content should be clipped to tile bounds when rendering
    */

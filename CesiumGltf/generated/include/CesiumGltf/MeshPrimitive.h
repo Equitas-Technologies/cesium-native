@@ -21,6 +21,24 @@ struct CESIUMGLTF_API MeshPrimitive final
    */
   static constexpr const char* TypeName = "MeshPrimitive";
 
+  /** @brief Creates an instance with default values. */
+  MeshPrimitive() = default;
+
+  /** @brief Destroys this instance. */
+  ~MeshPrimitive() = default;
+
+  /** @brief Creates a copy of another instance. */
+  MeshPrimitive(const MeshPrimitive& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  MeshPrimitive(MeshPrimitive&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  MeshPrimitive& operator=(const MeshPrimitive& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  MeshPrimitive& operator=(MeshPrimitive&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The topology type of primitives to render.
    */

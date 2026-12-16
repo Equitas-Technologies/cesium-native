@@ -20,6 +20,28 @@ struct CESIUMGLTF_API Extension3dTilesShapeEllipsoidRegion final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_shape_ellipsoid_region";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesShapeEllipsoidRegion() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesShapeEllipsoidRegion() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesShapeEllipsoidRegion(
+      const Extension3dTilesShapeEllipsoidRegion& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesShapeEllipsoidRegion(
+      Extension3dTilesShapeEllipsoidRegion&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesShapeEllipsoidRegion&
+  operator=(const Extension3dTilesShapeEllipsoidRegion& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesShapeEllipsoidRegion&
+  operator=(Extension3dTilesShapeEllipsoidRegion&& rhs) noexcept = default;
+
   /**
    * @brief The minimum height of the region relative to the ellipsoid's
    * surface, in meters. May be negative.

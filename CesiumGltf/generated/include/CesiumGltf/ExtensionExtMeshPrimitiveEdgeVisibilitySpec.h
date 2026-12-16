@@ -26,6 +26,25 @@ struct CESIUMGLTF_API ExtensionExtMeshPrimitiveEdgeVisibilitySpec
   static constexpr const char* ExtensionName =
       "EXT_mesh_primitive_edge_visibility";
 
+  /** @brief Destroys this instance. */
+  ~ExtensionExtMeshPrimitiveEdgeVisibilitySpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtMeshPrimitiveEdgeVisibilitySpec(
+      const ExtensionExtMeshPrimitiveEdgeVisibilitySpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtMeshPrimitiveEdgeVisibilitySpec(
+      ExtensionExtMeshPrimitiveEdgeVisibilitySpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtMeshPrimitiveEdgeVisibilitySpec&
+  operator=(const ExtensionExtMeshPrimitiveEdgeVisibilitySpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtMeshPrimitiveEdgeVisibilitySpec& operator=(
+      ExtensionExtMeshPrimitiveEdgeVisibilitySpec&& rhs) noexcept = default;
+
   /**
    * @brief The index of the accessor encoding the visibility of each triangle
    * edge as a bitfield with two bits per edge.

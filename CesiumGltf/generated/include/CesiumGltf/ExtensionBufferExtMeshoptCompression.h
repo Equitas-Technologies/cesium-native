@@ -20,6 +20,28 @@ struct CESIUMGLTF_API ExtensionBufferExtMeshoptCompression final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_meshopt_compression";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionBufferExtMeshoptCompression() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionBufferExtMeshoptCompression() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionBufferExtMeshoptCompression(
+      const ExtensionBufferExtMeshoptCompression& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionBufferExtMeshoptCompression(
+      ExtensionBufferExtMeshoptCompression&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionBufferExtMeshoptCompression&
+  operator=(const ExtensionBufferExtMeshoptCompression& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionBufferExtMeshoptCompression&
+  operator=(ExtensionBufferExtMeshoptCompression&& rhs) noexcept = default;
+
   /**
    * @brief Set to true to indicate that the buffer is only referenced by
    * bufferViews that have EXT_meshopt_compression extension and as such doesn't

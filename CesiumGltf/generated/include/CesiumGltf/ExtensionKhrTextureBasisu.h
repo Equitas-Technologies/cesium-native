@@ -22,6 +22,26 @@ struct CESIUMGLTF_API ExtensionKhrTextureBasisu final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_texture_basisu";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrTextureBasisu() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrTextureBasisu() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrTextureBasisu(const ExtensionKhrTextureBasisu& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrTextureBasisu(ExtensionKhrTextureBasisu&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrTextureBasisu&
+  operator=(const ExtensionKhrTextureBasisu& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrTextureBasisu&
+  operator=(ExtensionKhrTextureBasisu&& rhs) noexcept = default;
+
   /**
    * @brief The index of the image which points to a KTX v2 resource with Basis
    * Universal supercompression.

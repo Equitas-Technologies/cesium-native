@@ -23,6 +23,24 @@ struct CESIUMGLTF_API Material final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Material";
 
+  /** @brief Creates an instance with default values. */
+  Material() = default;
+
+  /** @brief Destroys this instance. */
+  ~Material() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Material(const Material& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Material(Material&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Material& operator=(const Material& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Material& operator=(Material&& rhs) noexcept = default;
+
   /**
    * @brief Known values for The alpha rendering mode of the material.
    */

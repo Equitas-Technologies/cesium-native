@@ -19,6 +19,24 @@ struct CESIUMGLTF_API Padding final : public CesiumUtility::ExtensibleObject {
    */
   static constexpr const char* TypeName = "Padding";
 
+  /** @brief Creates an instance with default values. */
+  Padding() = default;
+
+  /** @brief Destroys this instance. */
+  ~Padding() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Padding(const Padding& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Padding(Padding&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Padding& operator=(const Padding& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Padding& operator=(Padding&& rhs) noexcept = default;
+
   /**
    * @brief before
    */

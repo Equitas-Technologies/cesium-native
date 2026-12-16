@@ -21,6 +21,24 @@ struct CESIUMTILESETJSON_API Class final
    */
   static constexpr const char* TypeName = "Class";
 
+  /** @brief Creates an instance with default values. */
+  Class() = default;
+
+  /** @brief Destroys this instance. */
+  ~Class() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Class(const Class& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Class(Class&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Class& operator=(const Class& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Class& operator=(Class&& rhs) noexcept = default;
+
   /**
    * @brief The name of the class, e.g. for display purposes.
    */

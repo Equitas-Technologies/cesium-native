@@ -21,6 +21,28 @@ struct CESIUMTILESETJSON_API ExtensionTilesetMaxarContentGeoJson final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "MAXAR_content_geojson";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionTilesetMaxarContentGeoJson() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionTilesetMaxarContentGeoJson() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionTilesetMaxarContentGeoJson(
+      const ExtensionTilesetMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionTilesetMaxarContentGeoJson(
+      ExtensionTilesetMaxarContentGeoJson&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionTilesetMaxarContentGeoJson&
+  operator=(const ExtensionTilesetMaxarContentGeoJson& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionTilesetMaxarContentGeoJson&
+  operator=(ExtensionTilesetMaxarContentGeoJson&& rhs) noexcept = default;
+
   /**
    * @brief Calculates the size in bytes of this object, including the contents
    * of all collections, pointers, and strings. This will NOT include the size

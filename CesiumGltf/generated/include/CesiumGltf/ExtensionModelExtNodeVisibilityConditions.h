@@ -24,6 +24,28 @@ struct CESIUMGLTF_API ExtensionModelExtNodeVisibilityConditions final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_node_visibility_conditions";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModelExtNodeVisibilityConditions() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModelExtNodeVisibilityConditions() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModelExtNodeVisibilityConditions(
+      const ExtensionModelExtNodeVisibilityConditions& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModelExtNodeVisibilityConditions(
+      ExtensionModelExtNodeVisibilityConditions&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModelExtNodeVisibilityConditions&
+  operator=(const ExtensionModelExtNodeVisibilityConditions& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModelExtNodeVisibilityConditions&
+  operator=(ExtensionModelExtNodeVisibilityConditions&& rhs) noexcept = default;
+
   /**
    * @brief The dimensions of the conditions, each consisting of the name and
    * domain of the respective property.

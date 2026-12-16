@@ -19,6 +19,24 @@ struct CESIUMGLTF_API CameraPerspective final
    */
   static constexpr const char* TypeName = "CameraPerspective";
 
+  /** @brief Creates an instance with default values. */
+  CameraPerspective() = default;
+
+  /** @brief Destroys this instance. */
+  ~CameraPerspective() = default;
+
+  /** @brief Creates a copy of another instance. */
+  CameraPerspective(const CameraPerspective& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  CameraPerspective(CameraPerspective&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  CameraPerspective& operator=(const CameraPerspective& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  CameraPerspective& operator=(CameraPerspective&& rhs) noexcept = default;
+
   /**
    * @brief The floating-point aspect ratio of the field of view.
    *

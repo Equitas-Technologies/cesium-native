@@ -26,6 +26,28 @@ struct CESIUMTILESETJSON_API ExtensionContent3dTilesContentVoxels final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_content_voxels";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionContent3dTilesContentVoxels() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionContent3dTilesContentVoxels() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionContent3dTilesContentVoxels(
+      const ExtensionContent3dTilesContentVoxels& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionContent3dTilesContentVoxels(
+      ExtensionContent3dTilesContentVoxels&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionContent3dTilesContentVoxels&
+  operator=(const ExtensionContent3dTilesContentVoxels& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionContent3dTilesContentVoxels&
+  operator=(ExtensionContent3dTilesContentVoxels&& rhs) noexcept = default;
+
   /**
    * @brief Dimensions of the voxel grid. x/y/z for a box, r/theta/z for a
    * cylinder, lon/lat/height for an ellipsoid.

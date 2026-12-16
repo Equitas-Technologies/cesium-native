@@ -23,6 +23,28 @@ struct CESIUMGLTF_API Extension3dTilesHorizonOcclusionPoint final
   static constexpr const char* ExtensionName =
       "3DTILES_horizon_occlusion_point";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesHorizonOcclusionPoint() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesHorizonOcclusionPoint() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesHorizonOcclusionPoint(
+      const Extension3dTilesHorizonOcclusionPoint& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesHorizonOcclusionPoint(
+      Extension3dTilesHorizonOcclusionPoint&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesHorizonOcclusionPoint&
+  operator=(const Extension3dTilesHorizonOcclusionPoint& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesHorizonOcclusionPoint&
+  operator=(Extension3dTilesHorizonOcclusionPoint&& rhs) noexcept = default;
+
   /**
    * @brief The horizon occlusion point expressed in an ellipsoid-scaled fixed
    * frame. If this point is below the horizon, the entire tile is below the

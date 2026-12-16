@@ -19,6 +19,24 @@ struct CESIUMGLTF_API BoundingVolume final
    */
   static constexpr const char* TypeName = "BoundingVolume";
 
+  /** @brief Creates an instance with default values. */
+  BoundingVolume() = default;
+
+  /** @brief Destroys this instance. */
+  ~BoundingVolume() = default;
+
+  /** @brief Creates a copy of another instance. */
+  BoundingVolume(const BoundingVolume& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  BoundingVolume(BoundingVolume&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  BoundingVolume& operator=(const BoundingVolume& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  BoundingVolume& operator=(BoundingVolume&& rhs) noexcept = default;
+
   /**
    * @brief The bounding volume's unit quaternion rotation relative to the
    * node's local coordinate system.

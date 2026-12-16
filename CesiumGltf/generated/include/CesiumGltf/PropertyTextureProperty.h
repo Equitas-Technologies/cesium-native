@@ -20,6 +20,26 @@ struct CESIUMGLTF_API PropertyTextureProperty final : public TextureInfo {
    */
   static constexpr const char* TypeName = "PropertyTextureProperty";
 
+  /** @brief Creates an instance with default values. */
+  PropertyTextureProperty() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyTextureProperty() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyTextureProperty(const PropertyTextureProperty& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyTextureProperty(PropertyTextureProperty&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyTextureProperty&
+  operator=(const PropertyTextureProperty& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyTextureProperty&
+  operator=(PropertyTextureProperty&& rhs) noexcept = default;
+
   /**
    * @brief Texture channels containing property values, identified by index.
    * The values may be packed into multiple channels if a single channel does

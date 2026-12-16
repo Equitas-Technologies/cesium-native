@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionKhrGaussianSplattingCompressionSpz2 final
   static constexpr const char* ExtensionName =
       "KHR_gaussian_splatting_compression_spz_2";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionKhrGaussianSplattingCompressionSpz2() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionKhrGaussianSplattingCompressionSpz2() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionKhrGaussianSplattingCompressionSpz2(
+      const ExtensionKhrGaussianSplattingCompressionSpz2& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionKhrGaussianSplattingCompressionSpz2(
+      ExtensionKhrGaussianSplattingCompressionSpz2&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionKhrGaussianSplattingCompressionSpz2&
+  operator=(const ExtensionKhrGaussianSplattingCompressionSpz2& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionKhrGaussianSplattingCompressionSpz2& operator=(
+      ExtensionKhrGaussianSplattingCompressionSpz2&& rhs) noexcept = default;
+
   /**
    * @brief The index of the bufferView.
    */

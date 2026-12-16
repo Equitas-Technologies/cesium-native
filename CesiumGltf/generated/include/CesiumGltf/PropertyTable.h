@@ -23,6 +23,24 @@ struct CESIUMGLTF_API PropertyTable final
    */
   static constexpr const char* TypeName = "PropertyTable";
 
+  /** @brief Creates an instance with default values. */
+  PropertyTable() = default;
+
+  /** @brief Destroys this instance. */
+  ~PropertyTable() = default;
+
+  /** @brief Creates a copy of another instance. */
+  PropertyTable(const PropertyTable& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  PropertyTable(PropertyTable&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  PropertyTable& operator=(const PropertyTable& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  PropertyTable& operator=(PropertyTable&& rhs) noexcept = default;
+
   /**
    * @brief The name of the property table, e.g. for display purposes.
    */

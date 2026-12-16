@@ -21,6 +21,24 @@ struct CESIUMGLTF_API Camera final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Camera";
 
+  /** @brief Creates an instance with default values. */
+  Camera() = default;
+
+  /** @brief Destroys this instance. */
+  ~Camera() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Camera(const Camera& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Camera(Camera&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Camera& operator=(const Camera& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Camera& operator=(Camera&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Specifies if the camera uses a perspective or
    * orthographic projection.

@@ -23,6 +23,27 @@ struct CESIUMGLTF_API ExtensionNode3dTilesTileset final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_tileset";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionNode3dTilesTileset() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionNode3dTilesTileset() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionNode3dTilesTileset(const ExtensionNode3dTilesTileset& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionNode3dTilesTileset(ExtensionNode3dTilesTileset&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionNode3dTilesTileset&
+  operator=(const ExtensionNode3dTilesTileset& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionNode3dTilesTileset&
+  operator=(ExtensionNode3dTilesTileset&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Refinement determines the process by which a lower
    * resolution parent tile renders when its higher resolution children are

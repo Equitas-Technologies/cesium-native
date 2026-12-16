@@ -25,6 +25,28 @@ struct CESIUMGLTF_API ExtensionExtGeospatialCrsWkid final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_geospatial_crs_wkid";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionExtGeospatialCrsWkid() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionExtGeospatialCrsWkid() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionExtGeospatialCrsWkid(const ExtensionExtGeospatialCrsWkid& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionExtGeospatialCrsWkid(ExtensionExtGeospatialCrsWkid&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionExtGeospatialCrsWkid&
+  operator=(const ExtensionExtGeospatialCrsWkid& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionExtGeospatialCrsWkid&
+  operator=(ExtensionExtGeospatialCrsWkid&& rhs) noexcept = default;
+
   /**
    * @brief The organization that defines and manages a specific CRS identifier.
    */

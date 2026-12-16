@@ -22,6 +22,27 @@ struct CESIUMGLTF_API ExtensionModel3dTilesLayers final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_layers";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionModel3dTilesLayers() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionModel3dTilesLayers() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionModel3dTilesLayers(const ExtensionModel3dTilesLayers& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionModel3dTilesLayers(ExtensionModel3dTilesLayers&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionModel3dTilesLayers&
+  operator=(const ExtensionModel3dTilesLayers& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionModel3dTilesLayers&
+  operator=(ExtensionModel3dTilesLayers&& rhs) noexcept = default;
+
   /**
    * @brief An array of layers that nodes may belong to.
    */

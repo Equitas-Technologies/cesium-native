@@ -20,6 +20,28 @@ struct CESIUMTILESETJSON_API ExtensionSchemaMaxarContentGeoJsonGeometryValue
   static constexpr const char* TypeName =
       "ExtensionSchemaMaxarContentGeoJsonGeometryValue";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionSchemaMaxarContentGeoJsonGeometryValue() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionSchemaMaxarContentGeoJsonGeometryValue() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionSchemaMaxarContentGeoJsonGeometryValue(
+      const ExtensionSchemaMaxarContentGeoJsonGeometryValue& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionSchemaMaxarContentGeoJsonGeometryValue(
+      ExtensionSchemaMaxarContentGeoJsonGeometryValue&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJsonGeometryValue& operator=(
+      const ExtensionSchemaMaxarContentGeoJsonGeometryValue& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionSchemaMaxarContentGeoJsonGeometryValue& operator=(
+      ExtensionSchemaMaxarContentGeoJsonGeometryValue&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Type of GeoJSON geometry inside the group
    */

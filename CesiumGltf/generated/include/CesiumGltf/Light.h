@@ -20,6 +20,24 @@ struct CESIUMGLTF_API Light final : public CesiumGltf::NamedObject {
    */
   static constexpr const char* TypeName = "Light";
 
+  /** @brief Creates an instance with default values. */
+  Light() = default;
+
+  /** @brief Destroys this instance. */
+  ~Light() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Light(const Light& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  Light(Light&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  Light& operator=(const Light& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Light& operator=(Light&& rhs) noexcept = default;
+
   /**
    * @brief Known values for Specifies the light type.
    */

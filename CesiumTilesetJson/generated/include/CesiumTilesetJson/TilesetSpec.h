@@ -28,6 +28,21 @@ struct CESIUMTILESETJSON_API TilesetSpec
    */
   static constexpr const char* TypeName = "Tileset";
 
+  /** @brief Destroys this instance. */
+  ~TilesetSpec() = default;
+
+  /** @brief Creates a copy of another instance. */
+  TilesetSpec(const TilesetSpec& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  TilesetSpec(TilesetSpec&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  TilesetSpec& operator=(const TilesetSpec& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  TilesetSpec& operator=(TilesetSpec&& rhs) noexcept = default;
+
   /**
    * @brief Metadata about the entire tileset.
    */

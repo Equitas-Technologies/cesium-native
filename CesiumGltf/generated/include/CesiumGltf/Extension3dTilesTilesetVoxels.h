@@ -26,6 +26,28 @@ struct CESIUMGLTF_API Extension3dTilesTilesetVoxels final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "3DTILES_tileset_voxels";
 
+  /** @brief Creates an instance with default values. */
+  Extension3dTilesTilesetVoxels() = default;
+
+  /** @brief Destroys this instance. */
+  ~Extension3dTilesTilesetVoxels() = default;
+
+  /** @brief Creates a copy of another instance. */
+  Extension3dTilesTilesetVoxels(const Extension3dTilesTilesetVoxels& rhs) =
+      default;
+
+  /** @brief Moves another instance into a new one. */
+  Extension3dTilesTilesetVoxels(Extension3dTilesTilesetVoxels&& rhs) noexcept =
+      default;
+
+  /** @brief Copies another instance into this one. */
+  Extension3dTilesTilesetVoxels&
+  operator=(const Extension3dTilesTilesetVoxels& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  Extension3dTilesTilesetVoxels&
+  operator=(Extension3dTilesTilesetVoxels&& rhs) noexcept = default;
+
   /**
    * @brief Dimensions of the voxel grid.
    */

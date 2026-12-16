@@ -23,6 +23,24 @@ struct CESIUMGLTF_API ClassStatistics final
    */
   static constexpr const char* TypeName = "ClassStatistics";
 
+  /** @brief Creates an instance with default values. */
+  ClassStatistics() = default;
+
+  /** @brief Destroys this instance. */
+  ~ClassStatistics() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ClassStatistics(const ClassStatistics& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ClassStatistics(ClassStatistics&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ClassStatistics& operator=(const ClassStatistics& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ClassStatistics& operator=(ClassStatistics&& rhs) noexcept = default;
+
   /**
    * @brief The number of entities that conform to the class.
    */

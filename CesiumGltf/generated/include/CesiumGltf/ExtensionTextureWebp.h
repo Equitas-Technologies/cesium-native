@@ -21,6 +21,25 @@ struct CESIUMGLTF_API ExtensionTextureWebp final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "EXT_texture_webp";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionTextureWebp() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionTextureWebp() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionTextureWebp(const ExtensionTextureWebp& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionTextureWebp(ExtensionTextureWebp&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionTextureWebp& operator=(const ExtensionTextureWebp& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionTextureWebp&
+  operator=(ExtensionTextureWebp&& rhs) noexcept = default;
+
   /**
    * @brief The index of the WebP image.
    */

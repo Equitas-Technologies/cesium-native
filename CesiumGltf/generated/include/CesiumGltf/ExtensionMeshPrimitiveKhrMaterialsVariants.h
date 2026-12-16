@@ -23,6 +23,28 @@ struct CESIUMGLTF_API ExtensionMeshPrimitiveKhrMaterialsVariants final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "KHR_materials_variants";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionMeshPrimitiveKhrMaterialsVariants() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionMeshPrimitiveKhrMaterialsVariants() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionMeshPrimitiveKhrMaterialsVariants(
+      const ExtensionMeshPrimitiveKhrMaterialsVariants& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariants(
+      ExtensionMeshPrimitiveKhrMaterialsVariants&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariants&
+  operator=(const ExtensionMeshPrimitiveKhrMaterialsVariants& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionMeshPrimitiveKhrMaterialsVariants& operator=(
+      ExtensionMeshPrimitiveKhrMaterialsVariants&& rhs) noexcept = default;
+
   /**
    * @brief A list of material to variant mappings
    *

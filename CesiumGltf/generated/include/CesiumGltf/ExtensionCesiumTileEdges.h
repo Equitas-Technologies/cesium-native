@@ -21,6 +21,26 @@ struct CESIUMGLTF_API ExtensionCesiumTileEdges final
    * key in the `extensions` object. */
   static constexpr const char* ExtensionName = "CESIUM_tile_edges";
 
+  /** @brief Creates an instance with default values. */
+  ExtensionCesiumTileEdges() = default;
+
+  /** @brief Destroys this instance. */
+  ~ExtensionCesiumTileEdges() = default;
+
+  /** @brief Creates a copy of another instance. */
+  ExtensionCesiumTileEdges(const ExtensionCesiumTileEdges& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  ExtensionCesiumTileEdges(ExtensionCesiumTileEdges&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  ExtensionCesiumTileEdges&
+  operator=(const ExtensionCesiumTileEdges& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  ExtensionCesiumTileEdges&
+  operator=(ExtensionCesiumTileEdges&& rhs) noexcept = default;
+
   /**
    * @brief The index of the accessor containing indices that make up the left
    * edge.

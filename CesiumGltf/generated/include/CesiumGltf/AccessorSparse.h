@@ -21,6 +21,24 @@ struct CESIUMGLTF_API AccessorSparse final
    */
   static constexpr const char* TypeName = "AccessorSparse";
 
+  /** @brief Creates an instance with default values. */
+  AccessorSparse() = default;
+
+  /** @brief Destroys this instance. */
+  ~AccessorSparse() = default;
+
+  /** @brief Creates a copy of another instance. */
+  AccessorSparse(const AccessorSparse& rhs) = default;
+
+  /** @brief Moves another instance into a new one. */
+  AccessorSparse(AccessorSparse&& rhs) noexcept = default;
+
+  /** @brief Copies another instance into this one. */
+  AccessorSparse& operator=(const AccessorSparse& rhs) = default;
+
+  /** @brief Moves another instance into this one. */
+  AccessorSparse& operator=(AccessorSparse&& rhs) noexcept = default;
+
   /**
    * @brief Number of deviating accessor values stored in the sparse array.
    */
