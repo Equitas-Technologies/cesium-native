@@ -86,6 +86,7 @@ public:
             pInitialProvider->getCoverageRectangle()),
         _descriptor(descriptor),
         _factory(std::move(tileProviderFactory)),
+        _pAggregated(pInitialProvider),
         _credits() {}
 
   static CesiumAsync::Future<RasterOverlay::CreateTileProviderResult> create(
@@ -134,6 +135,13 @@ public:
         .thenInMainThread(
             [thiz, &overlayTile](const AggregatedTileProviderResult& result) {
               if (result) {
+                // The endpoint may have been refreshed and a new aggregated
+                // provider created. Remember it so that addCredits can report
+                // its credits without going through the factory.
+                if (thiz->_pAggregated != result.value().pAggregated) {
+                  thiz->_pAggregated = result.value().pAggregated;
+                  thiz->_credits = result.value().creditsFromIon;
+                }
                 return result.value().pAggregated->loadTileImage(overlayTile);
               } else {
                 return thiz->getAsyncSystem()
@@ -152,21 +160,12 @@ public:
       creditReferencer.addCreditReference(credit);
     }
 
-    // This method may only be called from the main thread. Make sure the
-    // AsyncSystem knows that.
-    auto mainThreadScope = this->getAsyncSystem().enterMainThread();
-
-    // If the aggregated provider is ready, report its credits, too.
-    Future<AggregatedTileProviderResult> future = TileProvider::getTileProvider(
-        this->getExternals(),
-        this->_descriptor,
-        this->_factory);
-    if (future.isReady()) {
-      // This is guaranteed not to block, because we just checked `isReady()`.
-      const AggregatedTileProviderResult& result = future.wait();
-      if (result) {
-        result.value().pAggregated->addCredits(creditReferencer);
-      }
+    // Report the credits of the most recent aggregated provider. This is
+    // called every frame and must not throw, so it uses the provider
+    // remembered by create and loadTileImage rather than asking the factory,
+    // which allocates and may start a request to refresh the endpoint.
+    if (this->_pAggregated) {
+      this->_pAggregated->addCredits(creditReferencer);
     }
   }
 
@@ -240,6 +239,9 @@ private:
 
   NetworkAssetDescriptor _descriptor;
   TileProviderFactoryType _factory;
+  // The aggregated provider most recently obtained from _factory, and the
+  // credits Cesium ion returned with it. Only accessed in the main thread.
+  IntrusivePointer<RasterOverlayTileProvider> _pAggregated;
   std::vector<Credit> _credits;
 };
 
