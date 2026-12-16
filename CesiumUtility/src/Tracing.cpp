@@ -211,8 +211,11 @@ int64_t TrackSet::getTracingID(size_t trackIndex) noexcept {
 
 TrackSet::TrackSet(TrackSet&& rhs) noexcept : name(), tracks(), mutex() {
   std::scoped_lock lock(rhs.mutex);
-  name = rhs.name;
-  tracks = rhs.tracks;
+  // Move rather than copy, so that only this instance ends the tracks'
+  // async events when it is destroyed.
+  name = std::move(rhs.name);
+  tracks = std::move(rhs.tracks);
+  rhs.tracks.clear();
 }
 
 TrackSet& TrackSet::operator=(TrackSet&& rhs) noexcept {
