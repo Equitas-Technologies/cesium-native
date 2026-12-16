@@ -51,9 +51,13 @@ FeatureIdTextureView::FeatureIdTextureView(
     return;
   }
 
-  // Only channel values 0-3 are supported.
+  // Only channel values 0-3 are supported, and each must exist in the image.
+  // Otherwise sampling would read past the end of the pixel, and for the last
+  // pixel past the end of the pixel data.
+  const int64_t imageChannelCount =
+      static_cast<int64_t>(this->getImage()->channels);
   for (int64_t channel : channels) {
-    if (channel < 0 || channel > 3) {
+    if (channel < 0 || channel > 3 || channel >= imageChannelCount) {
       this->_status = FeatureIdTextureViewStatus::ErrorInvalidChannels;
       return;
     }

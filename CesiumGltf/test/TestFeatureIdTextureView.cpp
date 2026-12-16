@@ -243,6 +243,55 @@ TEST_CASE("Test FeatureIdTextureView on feature ID texture with out of range "
   REQUIRE(view.status() == FeatureIdTextureViewStatus::ErrorInvalidChannels);
 }
 
+TEST_CASE("Test FeatureIdTextureView on feature ID texture with a channel the "
+          "image does not have") {
+  Model model;
+  Mesh& mesh = model.meshes.emplace_back();
+  MeshPrimitive& primitive = mesh.primitives.emplace_back();
+  Sampler& sampler = model.samplers.emplace_back();
+  sampler.wrapS = Sampler::WrapS::CLAMP_TO_EDGE;
+  sampler.wrapT = Sampler::WrapT::CLAMP_TO_EDGE;
+
+  // A single-channel image. Channel 3 is in the supported range 0-3, but
+  // sampling it would read past the end of the pixel data.
+  Image& image = model.images.emplace_back();
+  image.pAsset.emplace();
+  image.pAsset->width = 1;
+  image.pAsset->height = 1;
+  image.pAsset->channels = 1;
+  image.pAsset->bytesPerChannel = 1;
+  image.pAsset->pixelData = {std::byte(7)};
+
+  Texture& texture = model.textures.emplace_back();
+  texture.sampler = 0;
+  texture.source = 0;
+
+  ExtensionExtMeshFeatures& meshFeatures =
+      primitive.addExtension<ExtensionExtMeshFeatures>();
+
+  FeatureIdTexture featureIdTexture;
+  featureIdTexture.index = 0;
+  featureIdTexture.texCoord = 0;
+
+  FeatureId featureId = meshFeatures.featureIds.emplace_back();
+
+  SUBCASE("rejects the missing channel") {
+    featureIdTexture.channels = {3};
+    featureId.texture = featureIdTexture;
+    FeatureIdTextureView view(model, featureIdTexture);
+    CHECK(view.status() == FeatureIdTextureViewStatus::ErrorInvalidChannels);
+    CHECK(view.getFeatureID(0.5, 0.5) == -1);
+  }
+
+  SUBCASE("accepts the channel it has") {
+    featureIdTexture.channels = {0};
+    featureId.texture = featureIdTexture;
+    FeatureIdTextureView view(model, featureIdTexture);
+    REQUIRE(view.status() == FeatureIdTextureViewStatus::Valid);
+    CHECK(view.getFeatureID(0.5, 0.5) == 7);
+  }
+}
+
 TEST_CASE("Test FeatureIdTextureView on valid feature ID texture") {
   Model model;
   Mesh& mesh = model.meshes.emplace_back();
