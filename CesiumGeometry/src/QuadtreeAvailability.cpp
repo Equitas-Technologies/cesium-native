@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <optional>
 #include <span>
@@ -30,17 +31,15 @@ uint16_t getMortonIndexForBytes(uint8_t a, uint8_t b) {
 }
 
 uint32_t getMortonIndexForShorts(uint16_t a, uint16_t b) {
-  uint8_t* pFirstByteA = reinterpret_cast<uint8_t*>(&a);
-  uint8_t* pFirstByteB = reinterpret_cast<uint8_t*>(&b);
-
-  uint32_t result = 0;
-  uint16_t* pFirstShortResult = reinterpret_cast<uint16_t*>(&result);
-
-  *pFirstShortResult = getMortonIndexForBytes(*pFirstByteA, *pFirstByteB);
-  *(pFirstShortResult + 1) =
-      getMortonIndexForBytes(*(pFirstByteA + 1), *(pFirstByteB + 1));
-
-  return result;
+  // Interleave the low bytes into the low 16 bits and the high bytes into the
+  // high 16 bits, independent of the platform's byte order.
+  const uint32_t low = getMortonIndexForBytes(
+      static_cast<uint8_t>(a & 0xFF),
+      static_cast<uint8_t>(b & 0xFF));
+  const uint32_t high = getMortonIndexForBytes(
+      static_cast<uint8_t>(a >> 8),
+      static_cast<uint8_t>(b >> 8));
+  return low | (high << 16);
 }
 
 /**

@@ -167,10 +167,44 @@ T readValue(
     const std::span<const std::byte>& data,
     size_t offset,
     T defaultValue) noexcept {
-  if (offset + sizeof(T) <= data.size()) {
-    return *reinterpret_cast<const T*>(data.data() + offset);
+  if (offset <= data.size() && sizeof(T) <= data.size() - offset) {
+    T value;
+    std::memcpy(&value, data.data() + offset, sizeof(T));
+    return value;
   }
   return defaultValue;
+}
+
+// Returns true if every index of type E in `buffer` is less than
+// `vertexCount`.
+template <class E>
+bool indicesInRange(
+    const std::span<const std::byte>& buffer,
+    uint32_t vertexCount) noexcept {
+  for (size_t offset = 0; offset + sizeof(E) <= buffer.size();
+       offset += sizeof(E)) {
+    E index;
+    std::memcpy(&index, buffer.data() + offset, sizeof(E));
+    if (index >= vertexCount) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <class I>
+bool indicesInRange(
+    const std::span<const I>& indices,
+    uint32_t vertexCount) noexcept {
+  return std::all_of(indices.begin(), indices.end(), [vertexCount](I index) {
+    return index < vertexCount;
+  });
+}
+
+// The number of skirt indices added for one edge of `edgeVertexCount`
+// vertices: two triangles between each pair of adjacent edge vertices.
+uint32_t skirtIndexCount(uint32_t edgeVertexCount) noexcept {
+  return edgeVertexCount > 0 ? (edgeVertexCount - 1) * 6 : 0;
 }
 
 std::optional<QuantizedMeshView> parseQuantizedMesh(
@@ -231,10 +265,13 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
       return std::nullopt;
     }
 
-    const uint32_t indicesCount = meshView.triangleCount * 3;
-    meshView.indicesBuffer = std::span<const std::byte>(
-        data.data() + readIndex,
-        indicesCount * sizeof(uint32_t));
+    const size_t indicesBytes =
+        size_t(meshView.triangleCount) * 3 * sizeof(uint32_t);
+    if (indicesBytes > data.size() - readIndex) {
+      return std::nullopt;
+    }
+    meshView.indicesBuffer =
+        std::span<const std::byte>(data.data() + readIndex, indicesBytes);
     readIndex += meshView.indicesBuffer.size_bytes();
     if (readIndex > data.size()) {
       return std::nullopt;
@@ -250,10 +287,13 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
       return std::nullopt;
     }
 
-    const uint32_t indicesCount = meshView.triangleCount * 3;
-    meshView.indicesBuffer = std::span<const std::byte>(
-        data.data() + readIndex,
-        indicesCount * sizeof(uint16_t));
+    const size_t indicesBytes =
+        size_t(meshView.triangleCount) * 3 * sizeof(uint16_t);
+    if (indicesBytes > data.size() - readIndex) {
+      return std::nullopt;
+    }
+    meshView.indicesBuffer =
+        std::span<const std::byte>(data.data() + readIndex, indicesBytes);
     readIndex += meshView.indicesBuffer.size_bytes();
     if (readIndex > data.size()) {
       return std::nullopt;
@@ -269,9 +309,8 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
   // read the west edge indices
   meshView.westEdgeIndicesCount = readValue<uint32_t>(data, readIndex, 0);
   readIndex += sizeof(uint32_t);
-  edgeByteSizes =
-      static_cast<size_t>(meshView.westEdgeIndicesCount * indexSizeBytes);
-  if (readIndex + edgeByteSizes > data.size()) {
+  edgeByteSizes = size_t(meshView.westEdgeIndicesCount) * indexSizeBytes;
+  if (readIndex > data.size() || edgeByteSizes > data.size() - readIndex) {
     return std::nullopt;
   }
 
@@ -282,9 +321,8 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
   // read the south edge
   meshView.southEdgeIndicesCount = readValue<uint32_t>(data, readIndex, 0);
   readIndex += sizeof(uint32_t);
-  edgeByteSizes =
-      static_cast<size_t>(meshView.southEdgeIndicesCount * indexSizeBytes);
-  if (readIndex + edgeByteSizes > data.size()) {
+  edgeByteSizes = size_t(meshView.southEdgeIndicesCount) * indexSizeBytes;
+  if (readIndex > data.size() || edgeByteSizes > data.size() - readIndex) {
     return std::nullopt;
   }
 
@@ -295,9 +333,8 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
   // read the east edge
   meshView.eastEdgeIndicesCount = readValue<uint32_t>(data, readIndex, 0);
   readIndex += sizeof(uint32_t);
-  edgeByteSizes =
-      static_cast<size_t>(meshView.eastEdgeIndicesCount * indexSizeBytes);
-  if (readIndex + edgeByteSizes > data.size()) {
+  edgeByteSizes = size_t(meshView.eastEdgeIndicesCount) * indexSizeBytes;
+  if (readIndex > data.size() || edgeByteSizes > data.size() - readIndex) {
     return std::nullopt;
   }
 
@@ -308,9 +345,8 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
   // read the north edge
   meshView.northEdgeIndicesCount = readValue<uint32_t>(data, readIndex, 0);
   readIndex += sizeof(uint32_t);
-  edgeByteSizes =
-      static_cast<size_t>(meshView.northEdgeIndicesCount * indexSizeBytes);
-  if (readIndex + edgeByteSizes > data.size()) {
+  edgeByteSizes = size_t(meshView.northEdgeIndicesCount) * indexSizeBytes;
+  if (readIndex > data.size() || edgeByteSizes > data.size() - readIndex) {
     return std::nullopt;
   }
 
@@ -327,13 +363,16 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
     const uint8_t extensionID =
         *reinterpret_cast<const uint8_t*>(data.data() + readIndex);
     readIndex += sizeof(uint8_t);
-    const uint32_t extensionLength =
-        *reinterpret_cast<const uint32_t*>(data.data() + readIndex);
+    const uint32_t extensionLength = readValue<uint32_t>(data, readIndex, 0);
     readIndex += sizeof(uint32_t);
+
+    if (extensionLength > data.size() - readIndex) {
+      break;
+    }
 
     if (extensionID == 1) {
       // Oct-encoded per-vertex normals
-      if (readIndex + static_cast<size_t>(vertexCount * 2) > data.size()) {
+      if (size_t(vertexCount) * 2 > data.size() - readIndex) {
         break;
       }
 
@@ -361,13 +400,12 @@ std::optional<QuantizedMeshView> parseQuantizedMesh(
         break;
       }
 
-      meshView.metadataJsonLength =
-          *reinterpret_cast<const uint32_t*>(data.data() + readIndex);
-
-      if (readIndex + sizeof(uint32_t) + meshView.metadataJsonLength >
-          data.size()) {
+      const uint32_t metadataJsonLength =
+          readValue<uint32_t>(data, readIndex, 0);
+      if (metadataJsonLength > data.size() - readIndex - sizeof(uint32_t)) {
         break;
       }
+      meshView.metadataJsonLength = metadataJsonLength;
 
       meshView.metadataJsonBuffer = std::span<const char>(
           reinterpret_cast<const char*>(
@@ -749,7 +787,44 @@ QuantizedMeshMetadataResult processMetadata(
   const uint32_t skirtVertexCount =
       meshView->westEdgeIndicesCount + meshView->southEdgeIndicesCount +
       meshView->eastEdgeIndicesCount + meshView->northEdgeIndicesCount;
-  const uint32_t skirtIndicesCount = (skirtVertexCount - 4) * 6;
+  const uint32_t skirtIndicesCount =
+      skirtIndexCount(meshView->westEdgeIndicesCount) +
+      skirtIndexCount(meshView->southEdgeIndicesCount) +
+      skirtIndexCount(meshView->eastEdgeIndicesCount) +
+      skirtIndexCount(meshView->northEdgeIndicesCount);
+
+  // Edge indices are untrusted: reject any that point past the vertices.
+  const bool edgesInRange =
+      meshView->indexType == QuantizedMeshIndexType::UnsignedInt
+          ? indicesInRange<uint32_t>(
+                meshView->westEdgeIndicesBuffer,
+                vertexCount) &&
+                indicesInRange<uint32_t>(
+                    meshView->southEdgeIndicesBuffer,
+                    vertexCount) &&
+                indicesInRange<uint32_t>(
+                    meshView->eastEdgeIndicesBuffer,
+                    vertexCount) &&
+                indicesInRange<uint32_t>(
+                    meshView->northEdgeIndicesBuffer,
+                    vertexCount)
+          : indicesInRange<uint16_t>(
+                meshView->westEdgeIndicesBuffer,
+                vertexCount) &&
+                indicesInRange<uint16_t>(
+                    meshView->southEdgeIndicesBuffer,
+                    vertexCount) &&
+                indicesInRange<uint16_t>(
+                    meshView->eastEdgeIndicesBuffer,
+                    vertexCount) &&
+                indicesInRange<uint16_t>(
+                    meshView->northEdgeIndicesBuffer,
+                    vertexCount);
+  if (!edgesInRange) {
+    result.errors.emplaceError(
+        "quantized-mesh-1.0 tile has edge indices out of range.");
+    return result;
+  }
 
   // decode position without skirt, but preallocate position buffer to include
   // skirt as well
@@ -859,6 +934,13 @@ QuantizedMeshMetadataResult processMetadata(
         reinterpret_cast<uint32_t*>(outputIndicesBuffer.data()),
         outputIndicesCount);
     decodeIndices(indices, outputIndices);
+    if (!indicesInRange(
+            std::span<const uint32_t>(outputIndices.first(indicesCount)),
+            vertexCount)) {
+      result.errors.emplaceError(
+          "quantized-mesh-1.0 tile has triangle indices out of range.");
+      return result;
+    }
 
     // generate normals if no provided
     if (outputNormalsBuffer.empty()) {
@@ -905,6 +987,14 @@ QuantizedMeshMetadataResult processMetadata(
           reinterpret_cast<uint16_t*>(outputIndicesBuffer.data()),
           outputIndicesCount);
       decodeIndices(indices, outputIndices);
+      if (!indicesInRange(
+              std::span<const typename decltype(outputIndices)::value_type>(
+                  outputIndices.first(indicesCount)),
+              vertexCount)) {
+        result.errors.emplaceError(
+            "quantized-mesh-1.0 tile has triangle indices out of range.");
+        return result;
+      }
 
       // generate normals if no provided
       if (outputNormalsBuffer.empty()) {
@@ -944,6 +1034,14 @@ QuantizedMeshMetadataResult processMetadata(
           reinterpret_cast<uint32_t*>(outputIndicesBuffer.data()),
           outputIndicesCount);
       decodeIndices(indices, outputIndices);
+      if (!indicesInRange(
+              std::span<const typename decltype(outputIndices)::value_type>(
+                  outputIndices.first(indicesCount)),
+              vertexCount)) {
+        result.errors.emplaceError(
+            "quantized-mesh-1.0 tile has triangle indices out of range.");
+        return result;
+      }
 
       // generate normals if no provided
       if (outputNormalsBuffer.empty()) {

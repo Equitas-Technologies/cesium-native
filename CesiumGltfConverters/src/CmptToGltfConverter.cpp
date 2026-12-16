@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <span>
 #include <utility>
 #include <vector>
@@ -41,8 +42,11 @@ CesiumAsync::Future<GltfConverterResult> CmptToGltfConverter::convert(
     return assetFetcher.asyncSystem.createResolvedFuture(std::move(result));
   }
 
-  const CmptHeader* pHeader =
-      reinterpret_cast<const CmptHeader*>(cmptBinary.data());
+  // Copy the header out: tiles embedded in a composite tile can start at any
+  // byte offset, so reading it in place may be misaligned.
+  CmptHeader headerCopy;
+  std::memcpy(&headerCopy, cmptBinary.data(), sizeof(CmptHeader));
+  const CmptHeader* pHeader = &headerCopy;
   if (std::string(pHeader->magic, 4) != "cmpt") {
     result.errors.emplaceWarning(
         "Composite tile does not have the expected magic vaue 'cmpt'.");
@@ -69,14 +73,23 @@ CesiumAsync::Future<GltfConverterResult> CmptToGltfConverter::convert(
 
   for (uint32_t i = 0; i < pHeader->tilesLength && pos < pHeader->byteLength;
        ++i) {
-    if (pos + sizeof(InnerHeader) > pHeader->byteLength) {
+    if (sizeof(InnerHeader) > pHeader->byteLength - pos) {
       result.errors.emplaceWarning(
           "Composite tile ends before all embedded tiles could be read.");
       break;
     }
-    const InnerHeader* pInner =
-        reinterpret_cast<const InnerHeader*>(cmptBinary.data() + pos);
-    if (pos + pInner->byteLength > pHeader->byteLength) {
+
+    // Inner tiles may start at any byte offset, so copy the header out rather
+    // than reading it in place.
+    InnerHeader inner;
+    std::memcpy(&inner, cmptBinary.data() + pos, sizeof(InnerHeader));
+    if (inner.byteLength < sizeof(InnerHeader)) {
+      result.errors.emplaceWarning(
+          "Composite tile contains an embedded tile with an invalid "
+          "byteLength.");
+      break;
+    }
+    if (inner.byteLength > pHeader->byteLength - pos) {
       result.errors.emplaceWarning(
           "Composite tile ends before all embedded tiles could be read.");
       break;
@@ -84,9 +97,9 @@ CesiumAsync::Future<GltfConverterResult> CmptToGltfConverter::convert(
 
     const std::span<const std::byte> innerData(
         cmptBinary.data() + pos,
-        pInner->byteLength);
+        inner.byteLength);
 
-    pos += pInner->byteLength;
+    pos += inner.byteLength;
 
     innerTiles.emplace_back(
         GltfConverters::convert(innerData, options, assetFetcher));
@@ -105,7 +118,7 @@ CesiumAsync::Future<GltfConverterResult> CmptToGltfConverter::convert(
   return assetFetcher.asyncSystem.all(std::move(innerTiles))
       .thenImmediately([](std::vector<GltfConverterResult>&& innerResults) {
         if (innerResults.size() == 1) {
-          return innerResults[0];
+          return std::move(innerResults[0]);
         }
         GltfConverterResult cmptResult;
         for (auto& innerTile : innerResults) {

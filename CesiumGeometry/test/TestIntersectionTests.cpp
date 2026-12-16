@@ -253,7 +253,12 @@ TEST_CASE("IntersectionTests::rayAABB") {
       TestCase{
           Ray(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(0.0, -1.0, 0.0)),
           AxisAlignedBox(-1.0, -1.0, -1.0, 1.0, 1.0, 1.0),
-          glm::dvec3(0.0, -1.0, 0.0)}};
+          glm::dvec3(0.0, -1.0, 0.0)},
+      // no intersection when a ray parallel to a slab starts outside it
+      TestCase{
+          Ray(glm::dvec3(-1.0, 2.0, 0.5), glm::dvec3(1.0, 0.0, 0.0)),
+          AxisAlignedBox(0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+          std::nullopt}};
 
   for (auto& testCase : testCases) {
     std::optional<glm::dvec3> intersectionPoint =

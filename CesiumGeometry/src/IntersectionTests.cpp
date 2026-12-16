@@ -198,8 +198,8 @@ std::optional<double> IntersectionTests::rayAABBParametric(
     const AxisAlignedBox& aabb) {
   const glm::dvec3& dir = ray.getDirection();
   const glm::dvec3& origin = ray.getOrigin();
-  const glm::dvec3* min = reinterpret_cast<const glm::dvec3*>(&aabb.minimumX);
-  const glm::dvec3* max = reinterpret_cast<const glm::dvec3*>(&aabb.maximumX);
+  const glm::dvec3 min(aabb.minimumX, aabb.minimumY, aabb.minimumZ);
+  const glm::dvec3 max(aabb.maximumX, aabb.maximumY, aabb.maximumZ);
   double greatestMin = -std::numeric_limits<double>::max();
   double smallestMax = std::numeric_limits<double>::max();
   double tmin = greatestMin;
@@ -207,10 +207,15 @@ std::optional<double> IntersectionTests::rayAABBParametric(
 
   for (glm::length_t i = 0; i < 3; ++i) {
     if (glm::abs(dir[i]) < Math::Epsilon6) {
+      // The ray is parallel to this slab: it can only hit the box if its
+      // origin is already between the slab's planes.
+      if (origin[i] < min[i] || origin[i] > max[i]) {
+        return std::nullopt;
+      }
       continue;
     } else {
-      tmin = ((*min)[i] - origin[i]) / dir[i];
-      tmax = ((*max)[i] - origin[i]) / dir[i];
+      tmin = (min[i] - origin[i]) / dir[i];
+      tmax = (max[i] - origin[i]) / dir[i];
     }
     if (tmin > tmax) {
       std::swap(tmin, tmax);

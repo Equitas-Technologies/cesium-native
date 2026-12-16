@@ -55,9 +55,8 @@ bool isWebP(const std::span<const std::byte>& data) {
   if (data.size() < 12) {
     return false;
   }
-  const uint32_t magic1 = *reinterpret_cast<const uint32_t*>(data.data());
-  const uint32_t magic2 = *reinterpret_cast<const uint32_t*>(data.data() + 8);
-  return magic1 == 0x46464952 && magic2 == 0x50424557;
+  return std::memcmp(data.data(), "RIFF", 4) == 0 &&
+         std::memcmp(data.data() + 8, "WEBP", 4) == 0;
 }
 
 } // namespace

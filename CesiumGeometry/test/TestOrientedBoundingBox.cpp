@@ -517,3 +517,37 @@ TEST_CASE("OrientedBoundingBox::contains") {
     CHECK(!obb.contains(center + rotation * glm::dvec3(0.0, 0.0, 5.0)));
   }
 }
+
+TEST_CASE("OrientedBoundingBox intersects") {
+  const OrientedBoundingBox unitCube(glm::dvec3(0.0), glm::dmat3(0.5));
+
+  SUBCASE("separated only by an edge axis of box 0 (z) and box 1 (x)") {
+    // The z axis of box 0 crossed with the x axis of box 1 is the only
+    // separating axis here: no face axis separates the boxes.
+    const glm::dmat3 halfAxes(
+        glm::dvec3(-0.671567, 0.697577, -0.249766) * 0.5,
+        glm::dvec3(0.299636, 0.563984, 0.769507) * 0.5,
+        glm::dvec3(0.677654, 0.441937, -0.587772) * 0.5);
+    const OrientedBoundingBox rotated(
+        glm::dvec3(-0.93, -1.08, -0.44),
+        halfAxes);
+    CHECK(!intersects(unitCube, rotated));
+  }
+
+  SUBCASE("overlapping boxes intersect") {
+    const OrientedBoundingBox shifted(
+        glm::dvec3(0.5, 0.0, 0.0),
+        glm::dmat3(0.5));
+    CHECK(intersects(unitCube, shifted));
+  }
+
+  SUBCASE("a flat box away from the cube does not intersect") {
+    const OrientedBoundingBox flat(
+        glm::dvec3(3.0, 0.0, 0.0),
+        glm::dmat3(
+            glm::dvec3(0.5, 0.0, 0.0),
+            glm::dvec3(0.0, 0.5, 0.0),
+            glm::dvec3(0.0, 0.0, 0.0)));
+    CHECK(!intersects(unitCube, flat));
+  }
+}

@@ -92,8 +92,11 @@ void parsePntsHeader(
     return;
   }
 
-  const PntsHeader* pHeader =
-      reinterpret_cast<const PntsHeader*>(pntsBinary.data());
+  // Copy the header out: tiles embedded in a composite tile can start at any
+  // byte offset, so reading it in place may be misaligned.
+  PntsHeader headerCopy;
+  std::memcpy(&headerCopy, pntsBinary.data(), sizeof(PntsHeader));
+  const PntsHeader* pHeader = &headerCopy;
 
   header = *pHeader;
   headerLength = sizeof(PntsHeader);
@@ -898,6 +901,15 @@ void decodeDraco(
     return;
   }
 
+  const uint32_t dracoByteOffset = *parsedContent.dracoByteOffset;
+  const uint32_t dracoByteLength = *parsedContent.dracoByteLength;
+  if (dracoByteOffset > featureTableBinaryData.size() ||
+      dracoByteLength > featureTableBinaryData.size() - dracoByteOffset) {
+    parsedContent.errors.emplaceError(
+        "Draco point cloud extends beyond the binary feature table.");
+    return;
+  }
+
   draco::Decoder decoder;
   draco::DecoderBuffer buffer;
   buffer.Init(
@@ -1090,10 +1102,8 @@ void parsePositionsFromFeatureTableBinary(
     // PERFORMANCE_IDEA: In the future, it might be more performant to detect
     // if the recipient engine can handle dequantization itself, and if so, use
     // the KHR_mesh_quantization extension to avoid dequantizing here.
-    const std::span<const glm::u16vec3> quantizedPositions(
-        reinterpret_cast<const glm::u16vec3*>(
-            featureTableBinaryData.data() + parsedContent.position.byteOffset),
-        pointsLength);
+    const std::byte* pQuantizedPositions =
+        featureTableBinaryData.data() + parsedContent.position.byteOffset;
 
     const glm::vec3 quantizedVolumeScale(
         parsedContent.quantizedVolumeScale.value());
@@ -1103,10 +1113,13 @@ void parsePositionsFromFeatureTableBinary(
     const glm::vec3 quantizedPositionScalar = quantizedVolumeScale / 65535.0f;
 
     for (size_t i = 0; i < pointsLength; i++) {
-      const glm::vec3 quantizedPosition(
-          quantizedPositions[i].x,
-          quantizedPositions[i].y,
-          quantizedPositions[i].z);
+      // Feature table offsets need not be aligned, so copy each value out.
+      glm::u16vec3 rawPosition;
+      std::memcpy(
+          &rawPosition,
+          pQuantizedPositions + i * sizeof(glm::u16vec3),
+          sizeof(glm::u16vec3));
+      const glm::vec3 quantizedPosition(rawPosition);
 
       const glm::vec3 dequantizedPosition =
           quantizedPosition * quantizedPositionScalar + quantizedVolumeOffset;
@@ -1121,15 +1134,14 @@ void parsePositionsFromFeatureTableBinary(
         "Missing quantizedVolumeScale or quantizedVolumeOffset in parsed "
         "content");
   } else {
-    // The position accessor min / max is required by the glTF spec, so
-    // use a for loop instead of std::memcpy.
-    const std::span<const glm::vec3> positions(
-        reinterpret_cast<const glm::vec3*>(
-            featureTableBinaryData.data() + parsedContent.position.byteOffset),
-        pointsLength);
+    // Copy first (the source need not be aligned), then compute the
+    // position accessor min / max that the glTF spec requires.
+    std::memcpy(
+        positionData.data(),
+        featureTableBinaryData.data() + parsedContent.position.byteOffset,
+        positionsByteLength);
     for (size_t i = 0; i < pointsLength; i++) {
-      const glm::vec3 position = positions[i];
-      outPositions[i] = position;
+      const glm::vec3 position = outPositions[i];
       parsedContent.positionMin = glm::min(parsedContent.positionMin, position);
       parsedContent.positionMax = glm::max(parsedContent.positionMax, position);
     }
@@ -1182,16 +1194,18 @@ void parseColorsFromFeatureTableBinary(
     }
   } else if (parsedContent.colorType == PntsColorType::RGB565) {
 
-    const std::span<const uint16_t> compressedColors(
-        reinterpret_cast<const uint16_t*>(
-            featureTableBinaryData.data() + color.byteOffset),
-        pointsLength);
+    const std::byte* pCompressedColors =
+        featureTableBinaryData.data() + color.byteOffset;
     std::span<glm::vec3> outColors(
         reinterpret_cast<glm::vec3*>(colorData.data()),
         pointsLength);
 
     for (size_t i = 0; i < pointsLength; i++) {
-      const uint16_t compressedColor = compressedColors[i];
+      uint16_t compressedColor;
+      std::memcpy(
+          &compressedColor,
+          pCompressedColors + i * sizeof(uint16_t),
+          sizeof(uint16_t));
       glm::vec3 decompressedColor =
           glm::vec3(AttributeCompression::decodeRGB565(compressedColor));
       outColors[i] = srgbToLinear(decompressedColor);
@@ -1276,6 +1290,50 @@ void parseFeatureTableBinary(
       batchTableBinaryData,
       parsedContent);
   if (parsedContent.errors) {
+    return;
+  }
+
+  // Semantic offsets come from the untrusted feature table JSON. Semantics
+  // decoded from Draco already have data and don't read the binary.
+  const uint32_t pointsLength = parsedContent.pointsLength;
+  const auto fits =
+      [&featureTableBinaryData,
+       pointsLength](const PntsSemantic& semantic, size_t stride) {
+        return !semantic.data.empty() ||
+               (semantic.byteOffset <= featureTableBinaryData.size() &&
+                size_t(pointsLength) * stride <=
+                    featureTableBinaryData.size() - semantic.byteOffset);
+      };
+
+  bool allFit = fits(
+      parsedContent.position,
+      parsedContent.positionQuantized ? sizeof(glm::u16vec3)
+                                      : sizeof(glm::vec3));
+  if (parsedContent.color) {
+    size_t colorStride = sizeof(uint16_t);
+    if (parsedContent.colorType == PntsColorType::RGBA) {
+      colorStride = sizeof(glm::u8vec4);
+    } else if (parsedContent.colorType == PntsColorType::RGB) {
+      colorStride = sizeof(glm::u8vec3);
+    }
+    allFit = allFit && fits(*parsedContent.color, colorStride);
+  }
+  if (parsedContent.normal) {
+    allFit = allFit && fits(
+                           *parsedContent.normal,
+                           parsedContent.normalOctEncoded ? sizeof(glm::u8vec2)
+                                                          : sizeof(glm::vec3));
+  }
+  if (parsedContent.batchId) {
+    const size_t batchIdStride = parsedContent.batchIdComponentType
+                                     ? MetadataProperty::getSizeOfComponentType(
+                                           *parsedContent.batchIdComponentType)
+                                     : sizeof(uint16_t);
+    allFit = allFit && fits(*parsedContent.batchId, batchIdStride);
+  }
+  if (!allFit) {
+    parsedContent.errors.emplaceError(
+        "PNTS feature table semantic extends beyond the binary feature table.");
     return;
   }
 

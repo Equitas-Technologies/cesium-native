@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <span>
 #include <utility>
 
@@ -57,8 +58,11 @@ void parseB3dmHeader(
     return;
   }
 
-  const B3dmHeader* pHeader =
-      reinterpret_cast<const B3dmHeader*>(b3dmBinary.data());
+  // Copy the header out: tiles embedded in a composite tile can start at any
+  // byte offset, so reading it in place may be misaligned.
+  B3dmHeader headerCopy;
+  std::memcpy(&headerCopy, b3dmBinary.data(), sizeof(B3dmHeader));
+  const B3dmHeader* pHeader = &headerCopy;
 
   header = *pHeader;
   headerLength = sizeof(B3dmHeader);

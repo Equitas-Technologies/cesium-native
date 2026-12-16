@@ -64,4 +64,38 @@ TEST_CASE("Test parsing cache-control header") {
     REQUIRE(cacheControl->sharedMaxAgeExists() == true);
     REQUIRE(cacheControl->sharedMaxAgeValue() == 10);
   }
+
+  SUBCASE("Trailing comma and whitespace-only directives are ignored") {
+    HttpHeaders responseHeader{
+        {"Cache-Control", "public, max-age=60, , "},
+    };
+    std::optional<ResponseCacheControl> cacheControl =
+        ResponseCacheControl::parseFromResponseHeaders(responseHeader);
+    REQUIRE(cacheControl != std::nullopt);
+    CHECK(cacheControl->accessControlPublic());
+    CHECK(cacheControl->maxAgeExists());
+    CHECK(cacheControl->maxAgeValue() == 60);
+  }
+
+  SUBCASE("Malformed max-age is ignored instead of throwing") {
+    HttpHeaders responseHeader{
+        {"Cache-Control", "max-age=, s-maxage=abc, no-cache"},
+    };
+    std::optional<ResponseCacheControl> cacheControl =
+        ResponseCacheControl::parseFromResponseHeaders(responseHeader);
+    REQUIRE(cacheControl != std::nullopt);
+    CHECK(!cacheControl->maxAgeExists());
+    CHECK(!cacheControl->sharedMaxAgeExists());
+    CHECK(cacheControl->noCache());
+  }
+
+  SUBCASE("Quoted max-age is accepted") {
+    HttpHeaders responseHeader{
+        {"Cache-Control", "max-age=\"30\""},
+    };
+    std::optional<ResponseCacheControl> cacheControl =
+        ResponseCacheControl::parseFromResponseHeaders(responseHeader);
+    REQUIRE(cacheControl != std::nullopt);
+    CHECK(cacheControl->maxAgeValue() == 30);
+  }
 }

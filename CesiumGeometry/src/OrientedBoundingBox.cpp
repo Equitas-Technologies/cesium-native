@@ -231,14 +231,22 @@ bool intersects(const OrientedBoundingBox& b0, const OrientedBoundingBox& b1) {
   const OrientedBoundingBox* boxes[2] = {&b0, &b1};
   const glm::dvec3 T = b1.getCenter() - b0.getCenter();
   const glm::dvec3 lengths[2] = {b0.getLengths() / 2.0, b1.getLengths() / 2.0};
-  // Normalized axes
+  // Normalized axes. A zero-length (degenerate) axis has no direction, so
+  // tests that need it are skipped; skipping a candidate separating axis can
+  // only report a false overlap, never miss a real one.
   glm::dmat3 axes[2] = {b0.getHalfAxes(), b1.getHalfAxes()};
+  bool validAxis[2][3];
   for (int j = 0; j < 2; ++j) {
     for (int i = 0; i < 3; ++i) {
-      axes[j][i] = axes[j][i] / lengths[j][i];
+      validAxis[j][i] = lengths[j][i] > 0.0;
+      axes[j][i] =
+          validAxis[j][i] ? axes[j][i] / lengths[j][i] : glm::dvec3(0.0);
     }
   }
   auto faceTest = [&](int box, int face, int other) {
+    if (!validAxis[box][face]) {
+      return false;
+    }
     const auto& otherHalfAxes = boxes[other]->getHalfAxes();
     double projectedBoxLengths = lengths[box][face];
     for (int i = 0; i < 3; ++i) {
@@ -257,6 +265,9 @@ bool intersects(const OrientedBoundingBox& b0, const OrientedBoundingBox& b1) {
   }
   // Test planes made by edges of box 0 and box 1
   auto edgeTest = [&](int edge0, int edge1) {
+    if (!validAxis[0][edge0] || !validAxis[1][edge1]) {
+      return false;
+    }
     glm::dvec3 planeNormal = glm::cross(axes[0][edge0], axes[1][edge1]);
     double projectedBoxLengths = 0.0;
     for (int box = 0; box < 2; ++box) {
@@ -267,8 +278,9 @@ bool intersects(const OrientedBoundingBox& b0, const OrientedBoundingBox& b1) {
     }
     return std::abs(glm::dot(T, planeNormal)) > projectedBoxLengths;
   };
+  // All nine pairs: each edge of box 0 against each edge of box 1.
   for (int a = 0; a < 3; ++a) {
-    for (int b = a; b < 3; ++b) {
+    for (int b = 0; b < 3; ++b) {
       if (edgeTest(a, b)) {
         return false;
       }

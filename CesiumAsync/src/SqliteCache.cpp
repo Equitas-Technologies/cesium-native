@@ -290,6 +290,19 @@ void SqliteCache::createConnection() const {
 
 SqliteCache::~SqliteCache() = default;
 
+namespace {
+// Reads a text column, treating NULL as an empty string.
+std::string columnText(sqlite3_stmt* pStmt, int column) {
+  const unsigned char* pText =
+      CESIUM_SQLITE(sqlite3_column_text)(pStmt, column);
+  if (pText == nullptr) {
+    return {};
+  }
+  const int length = CESIUM_SQLITE(sqlite3_column_bytes)(pStmt, column);
+  return std::string(reinterpret_cast<const char*>(pText), size_t(length));
+}
+} // namespace
+
 std::optional<CacheItem> SqliteCache::getEntry(const std::string& key) const {
   CESIUM_TRACE("SqliteCache::getEntry");
   std::lock_guard<std::mutex> guard(this->_pImpl->_mutex);
@@ -341,50 +354,41 @@ std::optional<CacheItem> SqliteCache::getEntry(const std::string& key) const {
     return std::nullopt;
   }
 
-  // Cache hit - unpack and return it.
-  const int64_t itemIndex = CESIUM_SQLITE(
-      sqlite3_column_int64)(this->_pImpl->_getEntryStmtWrapper.get(), 0);
+  // Cache hit - copy the columns out, then reset the statement at once. A
+  // SELECT left on SQLITE_ROW stays active, which keeps the implicit read
+  // transaction open: later writes stay uncommitted and WAL checkpoints are
+  // blocked until the next lookup.
+  sqlite3_stmt* pGetEntry = this->_pImpl->_getEntryStmtWrapper.get();
+  const int64_t itemIndex = CESIUM_SQLITE(sqlite3_column_int64)(pGetEntry, 0);
+  const std::time_t expiryTime =
+      CESIUM_SQLITE(sqlite3_column_int64)(pGetEntry, 1);
+  const std::string serializedResponseHeaders = columnText(pGetEntry, 2);
+  const uint16_t statusCode =
+      static_cast<uint16_t>(CESIUM_SQLITE(sqlite3_column_int)(pGetEntry, 3));
+  const std::byte* rawResponseData = reinterpret_cast<const std::byte*>(
+      CESIUM_SQLITE(sqlite3_column_blob)(pGetEntry, 4));
+  const int responseDataSize =
+      CESIUM_SQLITE(sqlite3_column_bytes)(pGetEntry, 4);
+  std::vector<std::byte> responseData;
+  if (rawResponseData != nullptr && responseDataSize > 0) {
+    responseData.assign(rawResponseData, rawResponseData + responseDataSize);
+  }
+  const std::string serializedRequestHeaders = columnText(pGetEntry, 5);
+  std::string requestMethod = columnText(pGetEntry, 6);
+  std::string requestUrl = columnText(pGetEntry, 7);
+  CESIUM_SQLITE(sqlite3_reset)(pGetEntry);
 
-  // parse cache item metadata
-  const std::time_t expiryTime = CESIUM_SQLITE(
-      sqlite3_column_int64)(this->_pImpl->_getEntryStmtWrapper.get(), 1);
-
-  // parse response cache
-  std::string serializedResponseHeaders =
-      reinterpret_cast<const char*>(CESIUM_SQLITE(
-          sqlite3_column_text)(this->_pImpl->_getEntryStmtWrapper.get(), 2));
   std::optional<HttpHeaders> responseHeaders =
       convertStringToHeaders(serializedResponseHeaders, this->_pImpl->_pLogger);
   if (!responseHeaders) {
     return std::nullopt;
   }
-  const uint16_t statusCode = static_cast<uint16_t>(CESIUM_SQLITE(
-      sqlite3_column_int)(this->_pImpl->_getEntryStmtWrapper.get(), 3));
 
-  const std::byte* rawResponseData =
-      reinterpret_cast<const std::byte*>(CESIUM_SQLITE(
-          sqlite3_column_blob)(this->_pImpl->_getEntryStmtWrapper.get(), 4));
-  const int responseDataSize = CESIUM_SQLITE(
-      sqlite3_column_bytes)(this->_pImpl->_getEntryStmtWrapper.get(), 4);
-  std::vector<std::byte> responseData(
-      rawResponseData,
-      rawResponseData + responseDataSize);
-
-  // parse request
-  std::string serializedRequestHeaders =
-      reinterpret_cast<const char*>(CESIUM_SQLITE(
-          sqlite3_column_text)(this->_pImpl->_getEntryStmtWrapper.get(), 5));
   std::optional<HttpHeaders> requestHeaders =
       convertStringToHeaders(serializedRequestHeaders, this->_pImpl->_pLogger);
   if (!requestHeaders) {
     return std::nullopt;
   }
-
-  std::string requestMethod = reinterpret_cast<const char*>(CESIUM_SQLITE(
-      sqlite3_column_text)(this->_pImpl->_getEntryStmtWrapper.get(), 6));
-
-  std::string requestUrl = reinterpret_cast<const char*>(CESIUM_SQLITE(
-      sqlite3_column_text)(this->_pImpl->_getEntryStmtWrapper.get(), 7));
 
   // update the last accessed time
   int updateStatus = CESIUM_SQLITE(sqlite3_reset)(
@@ -643,6 +647,9 @@ bool SqliteCache::prune() {
     totalItems = CESIUM_SQLITE(sqlite3_column_int64)(
         this->_pImpl->_totalItemsQueryStmtWrapper.get(),
         0);
+    // Reset so the SELECT doesn't hold the read transaction open.
+    CESIUM_SQLITE(sqlite3_reset)
+    (this->_pImpl->_totalItemsQueryStmtWrapper.get());
     if (totalItems > 0 &&
         totalItems <= static_cast<int64_t>(this->_pImpl->_maxItems)) {
       return true;

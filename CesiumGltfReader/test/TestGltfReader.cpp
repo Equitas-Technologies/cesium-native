@@ -9,10 +9,12 @@
 #include <CesiumGltf/ExtensionCesiumRTC.h>
 #include <CesiumGltf/ExtensionExtMeshPrimitiveEdgeVisibility.h>
 #include <CesiumGltf/ExtensionKhrDracoMeshCompression.h>
+#include <CesiumGltf/ExtensionKhrTextureTransform.h>
 #include <CesiumGltf/ExtensionMaterialBentleyMaterialsLineStyle.h>
 #include <CesiumGltf/ExtensionModelKhrLightsPunctual.h>
 #include <CesiumGltf/ExtensionNodeKhrLightsPunctual.h>
 #include <CesiumGltf/Image.h>
+#include <CesiumGltf/Material.h>
 #include <CesiumGltf/Mesh.h>
 #include <CesiumGltf/MeshPrimitive.h>
 #include <CesiumGltf/Model.h>
@@ -43,6 +45,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <limits>
 #include <map>
@@ -2139,4 +2142,67 @@ TEST_CASE("Replaces an illegal Draco indices accessor componentType") {
   REQUIRE(pView);
   REQUIRE(pView->status() == AccessorViewStatus::Valid);
   CHECK(pView->size() == fixedAccessor.count);
+}
+
+TEST_CASE(
+    "Applies KHR_texture_transform to every primitive sharing a material") {
+  GltfReaderResult readerResult;
+  Model& model = readerResult.model.emplace();
+  model.extensionsUsed.emplace_back(
+      ExtensionKhrTextureTransform::ExtensionName);
+
+  const std::vector<glm::vec2> uvs{
+      glm::vec2(0.0f, 0.0f),
+      glm::vec2(1.0f, 1.0f)};
+  Buffer& buffer = model.buffers.emplace_back();
+  buffer.cesium.data.resize(uvs.size() * sizeof(glm::vec2));
+  std::memcpy(buffer.cesium.data.data(), uvs.data(), buffer.cesium.data.size());
+  buffer.byteLength = int64_t(buffer.cesium.data.size());
+
+  BufferView& bufferView = model.bufferViews.emplace_back();
+  bufferView.buffer = 0;
+  bufferView.byteLength = buffer.byteLength;
+
+  Accessor& accessor = model.accessors.emplace_back();
+  accessor.bufferView = 0;
+  accessor.count = int64_t(uvs.size());
+  accessor.type = Accessor::Type::VEC2;
+  accessor.componentType = Accessor::ComponentType::FLOAT;
+
+  // Two textures of one material carry the same transform on TEXCOORD_0.
+  Material& material = model.materials.emplace_back();
+  ExtensionKhrTextureTransform transform;
+  transform.offset = {0.5, 0.25};
+  material.pbrMetallicRoughness.emplace()
+      .baseColorTexture.emplace()
+      .addExtension<ExtensionKhrTextureTransform>(transform);
+  material.normalTexture.emplace().addExtension<ExtensionKhrTextureTransform>(
+      transform);
+
+  Mesh& mesh = model.meshes.emplace_back();
+  for (int i = 0; i < 2; ++i) {
+    MeshPrimitive& primitive = mesh.primitives.emplace_back();
+    primitive.material = 0;
+    primitive.attributes["TEXCOORD_0"] = 0;
+  }
+
+  GltfReader reader;
+  reader.postprocessGltf(readerResult, GltfReaderOptions());
+
+  for (const MeshPrimitive& primitive : model.meshes[0].primitives) {
+    const int32_t accessorIndex = primitive.attributes.at("TEXCOORD_0");
+    CHECK(accessorIndex != 0);
+    AccessorView<glm::vec2> view(model, accessorIndex);
+    REQUIRE(view.status() == AccessorViewStatus::Valid);
+    REQUIRE(view.size() == 2);
+    // Applied once, not once per texture.
+    CHECK(view[0].x == doctest::Approx(0.5));
+    CHECK(view[0].y == doctest::Approx(0.25));
+    CHECK(view[1].x == doctest::Approx(1.5));
+    CHECK(view[1].y == doctest::Approx(1.25));
+  }
+
+  CHECK(!material.pbrMetallicRoughness->baseColorTexture
+             ->hasExtension<ExtensionKhrTextureTransform>());
+  CHECK(!material.normalTexture->hasExtension<ExtensionKhrTextureTransform>());
 }

@@ -81,7 +81,10 @@ void checkIntersection(
   CHECK(pPositionAccessor);
 }
 
-void checkBadUnitCube(const std::string& testModelName, bool shouldHitAnyway) {
+void checkBadUnitCube(
+    const std::string& testModelName,
+    bool shouldHitAnyway,
+    const glm::dvec3& rayOrigin = glm::dvec3(0.0, 0.0, 2.0)) {
   GltfReader reader;
   Model testModel =
       *reader
@@ -93,7 +96,7 @@ void checkBadUnitCube(const std::string& testModelName, bool shouldHitAnyway) {
   // Do an intersection with top side of the cube
   GltfUtilities::IntersectResult hitResult =
       GltfUtilities::intersectRayGltfModel(
-          Ray(glm::dvec3(0.0, 0.0, 2.0), glm::dvec3(0.0, 0.0, -1.0)),
+          Ray(rayOrigin, glm::dvec3(0.0, 0.0, -1.0)),
           testModel,
           true,
           glm::dmat4x4(1.0));
@@ -227,6 +230,11 @@ TEST_CASE("GltfUtilities::intersectRayGltfModel") {
   checkValidUnitCube("cubeQuantized.glb");
   checkValidUnitCube("cubeTranslated.glb");
 
-  checkBadUnitCube("cubeInvalidVertCount.glb", false);
+  // This model's position min/max is a line along x at y = -0.5, z = 0.5, so
+  // the ray must pass through it to reach the (invalid) mesh at all.
+  checkBadUnitCube(
+      "cubeInvalidVertCount.glb",
+      false,
+      glm::dvec3(0.0, -0.5, 2.0));
   checkBadUnitCube("cubeSomeBadIndices.glb", true);
 }

@@ -1655,3 +1655,57 @@ TEST_CASE("Test converting ill-formed quantized mesh") {
     REQUIRE(loadResult.model == std::nullopt);
   }
 }
+
+TEST_CASE("Rejects quantized mesh extensions and edges that are out of range") {
+  QuadtreeTilingScheme tilingScheme(
+      CesiumGeometry::Rectangle(
+          glm::radians(-180.0),
+          glm::radians(-90.0),
+          glm::radians(180.0),
+          glm::radians(90.0)),
+      2,
+      1);
+  QuadtreeTileID tileID(10, 0, 0);
+  CesiumGeometry::Rectangle tileRectangle =
+      tilingScheme.tileToRectangle(tileID);
+  BoundingRegion boundingVolume(
+      GlobeRectangle(
+          tileRectangle.minimumX,
+          tileRectangle.minimumY,
+          tileRectangle.maximumX,
+          tileRectangle.maximumY),
+      0.0,
+      0.0,
+      Ellipsoid::WGS84);
+
+  SUBCASE("A truncated water mask is ignored") {
+    QuantizedMesh<uint16_t> quantizedMesh =
+        createGridQuantizedMesh<uint16_t>(boundingVolume, 3, 3);
+    std::vector<std::byte> bin = convertQuantizedMeshToBinary(quantizedMesh);
+
+    // Water mask extension header claiming 65536 bytes, followed by only 16.
+    bin.push_back(std::byte(2));
+    const uint32_t extensionLength = 65536;
+    const size_t lengthOffset = bin.size();
+    bin.resize(bin.size() + sizeof(uint32_t) + 16);
+    std::memcpy(bin.data() + lengthOffset, &extensionLength, sizeof(uint32_t));
+
+    auto loadResult =
+        QuantizedMeshLoader::load(tileID, boundingVolume, "url", bin, true);
+    REQUIRE(loadResult.model);
+    checkGltfSanity(*loadResult.model);
+  }
+
+  SUBCASE("An edge index past the vertices is rejected") {
+    QuantizedMesh<uint16_t> quantizedMesh =
+        createGridQuantizedMesh<uint16_t>(boundingVolume, 3, 3);
+    REQUIRE(!quantizedMesh.vertexData.westIndices.empty());
+    quantizedMesh.vertexData.westIndices[0] = 1000;
+    std::vector<std::byte> bin = convertQuantizedMeshToBinary(quantizedMesh);
+
+    auto loadResult =
+        QuantizedMeshLoader::load(tileID, boundingVolume, "url", bin, false);
+    CHECK(!loadResult.model);
+    CHECK(loadResult.errors.hasErrors());
+  }
+}

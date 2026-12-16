@@ -35,6 +35,7 @@
 #include <rapidjson/document.h>
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -45,6 +46,7 @@
 #include <set>
 #include <span>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -116,8 +118,11 @@ void parseI3dmHeader(
     return;
   }
 
-  const I3dmHeader* pHeader =
-      reinterpret_cast<const I3dmHeader*>(instancesBinary.data());
+  // Copy the header out: tiles embedded in a composite tile can start at any
+  // byte offset, so reading it in place may be misaligned.
+  I3dmHeader headerCopy;
+  std::memcpy(&headerCopy, instancesBinary.data(), sizeof(I3dmHeader));
+  const I3dmHeader* pHeader = &headerCopy;
 
   header = *pHeader;
   headerLength = sizeof(I3dmHeader);
@@ -156,6 +161,33 @@ struct I3dmContent {
   std::optional<uint32_t> batchId;
   CesiumUtility::ErrorList errors;
 };
+
+// Returns true if `count` elements of `elementSize` bytes starting at
+// `offset` lie inside `binary`. Offsets come from the untrusted feature table.
+bool semanticFits(
+    const std::span<const std::byte>& binary,
+    const std::optional<uint32_t>& offset,
+    uint32_t count,
+    size_t elementSize) noexcept {
+  if (!offset) {
+    return true;
+  }
+  return *offset <= binary.size() &&
+         size_t(count) * elementSize <= binary.size() - *offset;
+}
+
+// Copies `count` elements of type T from `binary` at `offset`. Feature table
+// offsets need not be aligned for T, so this copies rather than casting.
+template <typename T>
+std::vector<T> readSemantic(
+    const std::span<const std::byte>& binary,
+    uint32_t offset,
+    uint32_t count) {
+  static_assert(std::is_trivially_copyable_v<T>);
+  std::vector<T> result(count);
+  std::memcpy(result.data(), binary.data() + offset, size_t(count) * sizeof(T));
+  return result;
+}
 
 glm::vec3 decodeOct32P(const uint16_t rawOct[2]) {
   glm::dvec3 result = CesiumUtility::AttributeCompression::octDecodeInRange(
@@ -447,12 +479,6 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
         "I3dm binary feature table is empty");
     return finishEarly();
   }
-  const uint32_t gltfStart = headerLength + header.featureTableJsonByteLength +
-                             header.featureTableBinaryByteLength +
-                             header.batchTableJsonByteLength +
-                             header.batchTableBinaryByteLength;
-  const uint32_t gltfEnd = header.byteLength;
-  auto gltfData = instancesBinary.subspan(gltfStart, gltfEnd - gltfStart);
   parseJsonAndBinaryData(
       instancesBinary,
       header,
@@ -462,6 +488,19 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
   if (convertedI3dm.gltfResult.errors.hasErrors()) {
     return finishEarly();
   }
+  // The data sections were validated above, so this sum cannot exceed the
+  // buffer; it is computed in size_t so that it cannot wrap either.
+  const size_t gltfStart =
+      size_t(headerLength) + header.featureTableJsonByteLength +
+      header.featureTableBinaryByteLength + header.batchTableJsonByteLength +
+      header.batchTableBinaryByteLength;
+  const size_t gltfEnd = header.byteLength;
+  if (gltfStart > gltfEnd) {
+    convertedI3dm.gltfResult.errors.emplaceError(
+        "I3dm byteLength is smaller than its header and tables.");
+    return finishEarly();
+  }
+  auto gltfData = instancesBinary.subspan(gltfStart, gltfEnd - gltfStart);
   std::optional<I3dmContent> parsedJsonResult = parseI3dmJson(
       *convertedI3dm.pFeatureTableJson,
       convertedI3dm.gltfResult.errors);
@@ -476,20 +515,58 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
   auto featureTableBinaryData = instancesBinary.subspan(
       headerLength + header.featureTableJsonByteLength,
       header.featureTableBinaryByteLength);
-  const std::byte* const pBinaryData = featureTableBinaryData.data();
   const uint32_t numInstances = parsedContent.instancesLength;
+  const auto& binary = featureTableBinaryData;
+  if (!semanticFits(
+          binary,
+          parsedContent.position,
+          numInstances,
+          sizeof(glm::vec3)) ||
+      !semanticFits(
+          binary,
+          parsedContent.positionQuantized,
+          numInstances,
+          3 * sizeof(uint16_t)) ||
+      !semanticFits(
+          binary,
+          parsedContent.normalUp,
+          numInstances,
+          sizeof(glm::vec3)) ||
+      !semanticFits(
+          binary,
+          parsedContent.normalRight,
+          numInstances,
+          sizeof(glm::vec3)) ||
+      !semanticFits(
+          binary,
+          parsedContent.normalUpOct32p,
+          numInstances,
+          2 * sizeof(uint16_t)) ||
+      !semanticFits(
+          binary,
+          parsedContent.normalRightOct32p,
+          numInstances,
+          2 * sizeof(uint16_t)) ||
+      !semanticFits(binary, parsedContent.scale, numInstances, sizeof(float)) ||
+      !semanticFits(
+          binary,
+          parsedContent.scaleNonUniform,
+          numInstances,
+          sizeof(glm::vec3))) {
+    convertedI3dm.gltfResult.errors.emplaceError(
+        "I3dm feature table semantic extends beyond the binary feature table.");
+    return finishEarly();
+  }
   decodedInstances.positions.resize(numInstances, glm::vec3(0.0f, 0.0f, 0.0f));
   if (parsedContent.position.has_value()) {
-    std::span<const glm::vec3> rawPositions(
-        reinterpret_cast<const glm::vec3*>(
-            pBinaryData + *parsedContent.position),
-        numInstances);
-    decodedInstances.positions.assign(rawPositions.begin(), rawPositions.end());
+    decodedInstances.positions =
+        readSemantic<glm::vec3>(binary, *parsedContent.position, numInstances);
   } else if (parsedContent.positionQuantized) {
-    std::span<const uint16_t[3]> rawQuantizedPositions(
-        reinterpret_cast<const uint16_t(*)[3]>(
-            pBinaryData + *parsedContent.positionQuantized),
-        numInstances);
+    const std::vector<std::array<uint16_t, 3>> rawQuantizedPositions =
+        readSemantic<std::array<uint16_t, 3>>(
+            binary,
+            *parsedContent.positionQuantized,
+            numInstances);
     std::transform(
         rawQuantizedPositions.begin(),
         rawQuantizedPositions.end(),
@@ -498,7 +575,7 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
           glm::vec3 position;
           for (glm::length_t j = 0; j < 3; ++j) {
             position[j] = static_cast<float>(
-                posQuantized[j] / 65535.0 *
+                posQuantized[static_cast<size_t>(j)] / 65535.0 *
                     (*parsedContent.quantizedVolumeScale)[j] +
                 (*parsedContent.quantizedVolumeOffset)[j]);
           }
@@ -514,13 +591,11 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
       glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
   if (parsedContent.normalUp.has_value() &&
       parsedContent.normalRight.has_value()) {
-    std::span<const glm::vec3> rawUp(
-        reinterpret_cast<const glm::vec3*>(
-            pBinaryData + *parsedContent.normalUp),
-        numInstances);
-    std::span<const glm::vec3> rawRight(
-        reinterpret_cast<const glm::vec3*>(
-            pBinaryData + *parsedContent.normalRight),
+    const std::vector<glm::vec3> rawUp =
+        readSemantic<glm::vec3>(binary, *parsedContent.normalUp, numInstances);
+    const std::vector<glm::vec3> rawRight = readSemantic<glm::vec3>(
+        binary,
+        *parsedContent.normalRight,
         numInstances);
     std::transform(
         rawUp.begin(),
@@ -533,14 +608,16 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
       parsedContent.normalUpOct32p.has_value() &&
       parsedContent.normalRightOct32p.has_value()) {
 
-    std::span<const uint16_t[2]> rawUpOct(
-        reinterpret_cast<const uint16_t(*)[2]>(
-            pBinaryData + *parsedContent.normalUpOct32p),
-        numInstances);
-    std::span<const uint16_t[2]> rawRightOct(
-        reinterpret_cast<const uint16_t(*)[2]>(
-            pBinaryData + *parsedContent.normalRightOct32p),
-        numInstances);
+    const std::vector<std::array<uint16_t, 2>> rawUpOct =
+        readSemantic<std::array<uint16_t, 2>>(
+            binary,
+            *parsedContent.normalUpOct32p,
+            numInstances);
+    const std::vector<std::array<uint16_t, 2>> rawRightOct =
+        readSemantic<std::array<uint16_t, 2>>(
+            binary,
+            *parsedContent.normalRightOct32p,
+            numInstances);
     std::transform(
         rawUpOct.begin(),
         rawUpOct.end(),
@@ -548,8 +625,8 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
         decodedInstances.rotations.begin(),
         [](auto&& upOct, auto&& rightOct) {
           return rotationFromUpRight(
-              decodeOct32P(upOct),
-              decodeOct32P(rightOct));
+              decodeOct32P(upOct.data()),
+              decodeOct32P(rightOct.data()));
         });
   } else if (decodedInstances.rotationENU) {
     glm::dmat4 worldTransform = assetFetcher.tileTransform;
@@ -577,9 +654,8 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
   }
   decodedInstances.scales.resize(numInstances, glm::vec3(1.0, 1.0, 1.0));
   if (parsedContent.scale.has_value()) {
-    std::span<const float> rawScales(
-        reinterpret_cast<const float*>(pBinaryData + *parsedContent.scale),
-        numInstances);
+    const std::vector<float> rawScales =
+        readSemantic<float>(binary, *parsedContent.scale, numInstances);
     std::transform(
         rawScales.begin(),
         rawScales.end(),
@@ -587,9 +663,9 @@ CesiumAsync::Future<ConvertedI3dm> convertI3dmContent(
         [](float scaleVal) { return glm::vec3(scaleVal); });
   }
   if (parsedContent.scaleNonUniform.has_value()) {
-    std::span<const glm::vec3> rawScalesNonUniform(
-        reinterpret_cast<const glm::vec3*>(
-            pBinaryData + *parsedContent.scaleNonUniform),
+    const std::vector<glm::vec3> rawScalesNonUniform = readSemantic<glm::vec3>(
+        binary,
+        *parsedContent.scaleNonUniform,
         numInstances);
     std::transform(
         decodedInstances.scales.begin(),

@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -51,7 +52,8 @@ template <typename T>
 void processTextureInfo(
     Model& model,
     MeshPrimitive& primitive,
-    std::optional<T>& maybeTextureInfo) {
+    const std::optional<T>& maybeTextureInfo,
+    std::set<int64_t>& transformedTexCoords) {
   static_assert(std::is_base_of<TextureInfo, T>::value);
   if (!maybeTextureInfo) {
     return;
@@ -65,6 +67,13 @@ void processTextureInfo(
   }
 
   int64_t texCoord = pTextureTransform->texCoord.value_or(textureInfo.texCoord);
+
+  // A primitive has one set of UVs per texCoord. If another texture already
+  // transformed this set, transforming it again would compound the two.
+  if (transformedTexCoords.contains(texCoord)) {
+    return;
+  }
+
   auto find = primitive.attributes.find("TEXCOORD_" + std::to_string(texCoord));
   if (find == primitive.attributes.end()) {
     return;
@@ -86,7 +95,8 @@ void processTextureInfo(
     return;
   }
 
-  std::vector<std::byte> data(static_cast<size_t>(pBufferView->byteLength));
+  std::vector<std::byte> data(
+      static_cast<size_t>(accessorView.size()) * sizeof(glm::vec2));
   bool success = transformBufferView(accessorView, data, *pTextureTransform);
   if (!success) {
     return;
@@ -109,10 +119,15 @@ void processTextureInfo(
   accessor.componentType = Accessor::ComponentType::FLOAT;
 
   find->second = static_cast<int32_t>(model.accessors.size() - 1);
+  transformedTexCoords.insert(texCoord);
+}
 
-  // Erase the extension so it is not re-applied by client implementations.
-  maybeTextureInfo->extensions.erase(
-      ExtensionKhrTextureTransform::ExtensionName);
+template <typename T>
+void eraseTextureTransform(std::optional<T>& maybeTextureInfo) {
+  if (maybeTextureInfo) {
+    maybeTextureInfo->extensions.erase(
+        ExtensionKhrTextureTransform::ExtensionName);
+  }
 }
 } // namespace
 
@@ -121,21 +136,51 @@ void applyKhrTextureTransform(Model& model) {
     for (MeshPrimitive& primitive : mesh.primitives) {
       Material* material = Model::getSafe(&model.materials, primitive.material);
       if (material) {
+        std::set<int64_t> transformedTexCoords;
         if (material->pbrMetallicRoughness) {
           processTextureInfo(
               model,
               primitive,
-              material->pbrMetallicRoughness->baseColorTexture);
+              material->pbrMetallicRoughness->baseColorTexture,
+              transformedTexCoords);
           processTextureInfo(
               model,
               primitive,
-              material->pbrMetallicRoughness->metallicRoughnessTexture);
+              material->pbrMetallicRoughness->metallicRoughnessTexture,
+              transformedTexCoords);
         }
-        processTextureInfo(model, primitive, material->normalTexture);
-        processTextureInfo(model, primitive, material->occlusionTexture);
-        processTextureInfo(model, primitive, material->emissiveTexture);
+        processTextureInfo(
+            model,
+            primitive,
+            material->normalTexture,
+            transformedTexCoords);
+        processTextureInfo(
+            model,
+            primitive,
+            material->occlusionTexture,
+            transformedTexCoords);
+        processTextureInfo(
+            model,
+            primitive,
+            material->emissiveTexture,
+            transformedTexCoords);
       }
     }
+  }
+
+  // Erase the extension so it is not re-applied by client implementations.
+  // This happens only after every primitive is processed, because primitives
+  // can share a material: erasing it on the first would leave the others
+  // untransformed.
+  for (Material& material : model.materials) {
+    if (material.pbrMetallicRoughness) {
+      eraseTextureTransform(material.pbrMetallicRoughness->baseColorTexture);
+      eraseTextureTransform(
+          material.pbrMetallicRoughness->metallicRoughnessTexture);
+    }
+    eraseTextureTransform(material.normalTexture);
+    eraseTextureTransform(material.occlusionTexture);
+    eraseTextureTransform(material.emissiveTexture);
   }
 
   model.removeExtensionRequired(ExtensionKhrTextureTransform::ExtensionName);

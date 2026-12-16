@@ -46,6 +46,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <ios>
 #include <memory>
 #include <optional>
@@ -200,7 +201,7 @@ GltfReaderResult readBinaryGltf(
       glbData.subspan(jsonStart, pJsonChunkHeader->chunkLength);
   std::span<const std::byte> binaryChunk;
 
-  if (jsonEnd + sizeof(ChunkHeader) <= data.size()) {
+  if (jsonEnd + sizeof(ChunkHeader) <= glbData.size()) {
     const ChunkHeader* pBinaryChunkHeader =
         reinterpret_cast<const ChunkHeader*>(glbData.data() + jsonEnd);
     if (pBinaryChunkHeader->chunkType != 0x004E4942) {

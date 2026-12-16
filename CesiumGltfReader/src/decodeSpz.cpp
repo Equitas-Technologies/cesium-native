@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -70,10 +71,16 @@ std::optional<spz::GaussianCloud> decodeBufferViewToGaussianCloud(
 
   CesiumGltf::Buffer& buffer = *pBuffer;
 
+  const int64_t bufferSize = static_cast<int64_t>(buffer.cesium.data.size());
   if (bufferView.byteOffset < 0 || bufferView.byteLength < 0 ||
-      bufferView.byteOffset + bufferView.byteLength >
-          static_cast<int64_t>(buffer.cesium.data.size())) {
+      bufferView.byteOffset > bufferSize ||
+      bufferView.byteLength > bufferSize - bufferView.byteOffset) {
     readGltf.warnings.emplace_back("SPZ bufferView extends beyond its buffer.");
+    return std::nullopt;
+  }
+
+  if (bufferView.byteLength > std::numeric_limits<int32_t>::max()) {
+    readGltf.warnings.emplace_back("SPZ bufferView is too large to decode.");
     return std::nullopt;
   }
 

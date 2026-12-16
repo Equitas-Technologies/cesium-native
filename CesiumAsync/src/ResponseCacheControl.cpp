@@ -2,30 +2,47 @@
 
 #include <CesiumAsync/HttpHeaders.h>
 
+#include <algorithm>
+#include <cctype>
+#include <charconv>
 #include <cstddef>
-#include <map>
 #include <optional>
-#include <set>
-#include <string>
+#include <string_view>
+#include <system_error>
 
 namespace CesiumAsync {
 namespace {
-std::string trimSpace(const std::string& str) {
-  if (str.empty()) {
-    return "";
+std::string_view trimSpace(std::string_view str) noexcept {
+  const size_t begin = str.find_first_not_of(" \t");
+  if (begin == std::string_view::npos) {
+    return {};
   }
-
-  size_t begin = 0;
-  while (str[begin] == ' ') {
-    ++begin;
-  }
-
-  size_t end = str.size() - 1;
-  while (str[end] == ' ') {
-    --end;
-  }
-
+  const size_t end = str.find_last_not_of(" \t");
   return str.substr(begin, end - begin + 1);
+}
+
+bool equalsIgnoreCase(std::string_view a, std::string_view b) noexcept {
+  return a.size() == b.size() &&
+         std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+           return std::tolower(static_cast<unsigned char>(x)) ==
+                  std::tolower(static_cast<unsigned char>(y));
+         });
+}
+
+// Parses a delta-seconds directive value. Malformed values are ignored rather
+// than failing the request.
+std::optional<int> parseSeconds(std::string_view value) noexcept {
+  value = trimSpace(value);
+  if (value.size() >= 2 && value.front() == '"' && value.back() == '"') {
+    value = value.substr(1, value.size() - 2);
+  }
+  int result = 0;
+  const auto [ptr, ec] =
+      std::from_chars(value.data(), value.data() + value.size(), result);
+  if (ec != std::errc() || ptr != value.data() + value.size()) {
+    return std::nullopt;
+  }
+  return result;
 }
 } // namespace
 
@@ -53,68 +70,62 @@ ResponseCacheControl::ResponseCacheControl(
 
 /*static*/ std::optional<ResponseCacheControl>
 ResponseCacheControl::parseFromResponseHeaders(const HttpHeaders& headers) {
-  std::map<std::string, std::string, CaseInsensitiveCompare>::const_iterator
-      cacheControlIter = headers.find("Cache-Control");
+  const auto cacheControlIter = headers.find("Cache-Control");
   if (cacheControlIter == headers.end()) {
     return std::nullopt;
   }
 
-  const std::string& headerValue = cacheControlIter->second;
-  std::map<std::string, std::string, CaseInsensitiveCompare>
-      parameterizedDirectives;
-  std::set<std::string, CaseInsensitiveCompare> directives;
-  size_t last = 0;
-  size_t next = 0;
-  while ((next = headerValue.find(',', last)) != std::string::npos) {
-    std::string directive = trimSpace(headerValue.substr(last, next - last));
-    const size_t equalSize = directive.find('=');
-    if (equalSize != std::string::npos) {
-      parameterizedDirectives.insert(
-          {trimSpace(directive.substr(0, equalSize)),
-           trimSpace(directive.substr(equalSize + 1))});
-    } else {
-      directives.insert(directive);
+  bool mustRevalidate = false;
+  bool noCache = false;
+  bool noStore = false;
+  bool noTransform = false;
+  bool accessControlPublic = false;
+  bool accessControlPrivate = false;
+  bool proxyRevalidate = false;
+  std::optional<int> maxAge;
+  std::optional<int> sharedMaxAge;
+  std::optional<int> staleWhileRevalidate;
+
+  std::string_view remaining = cacheControlIter->second;
+  while (!remaining.empty()) {
+    const size_t comma = remaining.find(',');
+    const std::string_view directive = trimSpace(remaining.substr(0, comma));
+    remaining = comma == std::string_view::npos ? std::string_view()
+                                                : remaining.substr(comma + 1);
+
+    const size_t equals = directive.find('=');
+    if (equals == std::string_view::npos) {
+      if (equalsIgnoreCase(directive, "must-revalidate")) {
+        mustRevalidate = true;
+      } else if (equalsIgnoreCase(directive, "no-cache")) {
+        noCache = true;
+      } else if (equalsIgnoreCase(directive, "no-store")) {
+        noStore = true;
+      } else if (equalsIgnoreCase(directive, "no-transform")) {
+        noTransform = true;
+      } else if (equalsIgnoreCase(directive, "public")) {
+        accessControlPublic = true;
+      } else if (equalsIgnoreCase(directive, "private")) {
+        accessControlPrivate = true;
+      } else if (equalsIgnoreCase(directive, "proxy-revalidate")) {
+        proxyRevalidate = true;
+      }
+      continue;
     }
 
-    last = next + 1;
+    // The first occurrence of a parameterized directive wins.
+    const std::string_view name = trimSpace(directive.substr(0, equals));
+    const std::string_view value = directive.substr(equals + 1);
+    if (!maxAge && equalsIgnoreCase(name, "max-age")) {
+      maxAge = parseSeconds(value);
+    } else if (!sharedMaxAge && equalsIgnoreCase(name, "s-maxage")) {
+      sharedMaxAge = parseSeconds(value);
+    } else if (
+        !staleWhileRevalidate &&
+        equalsIgnoreCase(name, "stale-while-revalidate")) {
+      staleWhileRevalidate = parseSeconds(value);
+    }
   }
-
-  std::string directive = trimSpace(headerValue.substr(last));
-  const size_t equalSize = directive.find('=');
-  if (equalSize != std::string::npos) {
-    parameterizedDirectives.insert(
-        {trimSpace(directive.substr(0, equalSize)),
-         trimSpace(directive.substr(equalSize + 1))});
-  } else {
-    directives.insert(directive);
-  }
-
-  bool mustRevalidate = directives.find("must-revalidate") != directives.end();
-  bool noCache = directives.find("no-cache") != directives.end();
-  bool noStore = directives.find("no-store") != directives.end();
-  bool noTransform = directives.find("no-transform") != directives.end();
-  bool accessControlPublic = directives.find("public") != directives.end();
-  bool accessControlPrivate = directives.find("private") != directives.end();
-  bool proxyRevalidate =
-      directives.find("proxy-revalidate") != directives.end();
-
-  std::map<std::string, std::string, CaseInsensitiveCompare>::const_iterator
-      mapIter;
-
-  std::optional<int> maxAge;
-  mapIter = parameterizedDirectives.find("max-age");
-  if (mapIter != parameterizedDirectives.end())
-    maxAge = std::stoi(mapIter->second);
-
-  std::optional<int> sharedMaxAge;
-  mapIter = parameterizedDirectives.find("s-maxage");
-  if (mapIter != parameterizedDirectives.end())
-    sharedMaxAge = std::stoi(mapIter->second);
-
-  std::optional<int> staleWhileRevalidate;
-  mapIter = parameterizedDirectives.find("stale-while-revalidate");
-  if (mapIter != parameterizedDirectives.end())
-    staleWhileRevalidate = std::stoi(mapIter->second);
 
   return ResponseCacheControl(
       mustRevalidate,
