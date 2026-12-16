@@ -22,12 +22,18 @@ joinToString(TIterator begin, TIterator end, const std::string& separator) {
 
   std::string first = *begin;
 
+  // std::accumulate moves the running string into the lambda on every step,
+  // so appending to it in place keeps the join linear. Building a new string
+  // each time with `acc + separator + element` copied everything joined so
+  // far, making it quadratic.
   return std::accumulate(
       ++begin,
       end,
       std::move(first),
-      [&separator](const std::string& acc, const std::string& element) {
-        return acc + separator + element;
+      [&separator](std::string acc, const std::string& element) {
+        acc += separator;
+        acc += element;
+        return acc;
       });
 }
 
