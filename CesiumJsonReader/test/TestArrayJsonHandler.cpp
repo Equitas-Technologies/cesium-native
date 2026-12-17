@@ -61,6 +61,30 @@ private:
   IntegerJsonHandler<int32_t> _value;
 };
 
+// Stands in for JsonReaderOptions as a handler constructor argument. It counts
+// its own copies, and records how many element handlers it was given to, so
+// a test can tell whether ArrayJsonHandler passed the caller's object or a
+// copy of it.
+struct CountingContext {
+  explicit CountingContext(int& copies_) noexcept : pCopies(&copies_) {}
+  CountingContext(const CountingContext& rhs) noexcept
+      : pCopies(rhs.pCopies) {
+    ++*this->pCopies;
+  }
+  CountingContext& operator=(const CountingContext&) = delete;
+
+  int* pCopies;
+  mutable int handlersCreated = 0;
+};
+
+class ContextTestObjectJsonHandler : public TestObjectJsonHandler {
+public:
+  explicit ContextTestObjectJsonHandler(
+      const CountingContext& context) noexcept {
+    ++context.handlersCreated;
+  }
+};
+
 } // namespace
 
 TEST_CASE("ArrayJsonHandler<double, DoubleJsonHandler>") {
@@ -457,5 +481,46 @@ TEST_CASE("ArrayJsonHandler<T, THandler> (primary template, objects)") {
     CHECK((*result.value)[0].value == 1);
     CHECK((*result.value)[5].name == "last");
     CHECK((*result.value)[5].value == 5);
+  }
+}
+
+TEST_CASE("ArrayJsonHandler passes constructor arguments by reference") {
+  int copies = 0;
+  CountingContext context(copies);
+
+  SUBCASE("array of objects") {
+    ArrayJsonHandler<TestObject, ContextTestObjectJsonHandler> handler(
+        context);
+    std::string_view json = "[{\"name\": \"foo\", \"value\": 1}]";
+    auto result = JsonReader::readJson(
+        std::span<const std::byte>(
+            reinterpret_cast<const std::byte*>(json.data()),
+            json.size()),
+        handler);
+    REQUIRE(result.value.has_value());
+    REQUIRE(result.value->size() == 1);
+    CHECK((*result.value)[0].name == "foo");
+    CHECK(copies == 0);
+    CHECK(context.handlersCreated > 0);
+  }
+
+  SUBCASE("array of arrays of objects") {
+    ArrayJsonHandler<
+        std::vector<TestObject>,
+        ArrayJsonHandler<TestObject, ContextTestObjectJsonHandler>>
+        handler(context);
+    std::string_view json = "[[{\"name\": \"foo\", \"value\": 1}],"
+                            " [{\"name\": \"bar\", \"value\": 2}]]";
+    auto result = JsonReader::readJson(
+        std::span<const std::byte>(
+            reinterpret_cast<const std::byte*>(json.data()),
+            json.size()),
+        handler);
+    REQUIRE(result.value.has_value());
+    REQUIRE(result.value->size() == 2);
+    REQUIRE((*result.value)[1].size() == 1);
+    CHECK((*result.value)[1][0].name == "bar");
+    CHECK(copies == 0);
+    CHECK(context.handlersCreated > 0);
   }
 }

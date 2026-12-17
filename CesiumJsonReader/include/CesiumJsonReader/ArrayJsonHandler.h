@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <memory>
+#include <type_traits>
 #include <vector>
 
 namespace CesiumJsonReader {
@@ -29,14 +30,18 @@ public:
   /**
    * @brief Creates a new \ref ArrayJsonHandler.
    *
-   * @param args The arguments that will be passed to the constructor of
-   * THandler when it's instantiated.
+   * @param args The arguments passed to the constructor of THandler each time
+   * an element handler is created. They are held by reference, so they must
+   * be lvalues that outlive this handler, such as the reader's
+   * JsonReaderOptions.
    */
   template <typename... Ts>
+    requires(std::is_lvalue_reference_v<Ts> && ...)
   ArrayJsonHandler(Ts&&... args) noexcept
       : JsonHandler(),
-        _handlerFactory(
-            std::bind(handlerFactory<Ts...>, std::forward<Ts>(args)...)),
+        // Capture the arguments by reference. std::bind would copy each one,
+        // and the argument is usually the whole JsonReaderOptions.
+        _handlerFactory([&args...]() { return new THandler(args...); }),
         _objectHandler() {}
 
   /**
@@ -133,10 +138,6 @@ private:
       this->reportWarning(type + " is not allowed and has been ignored.");
       return this->ignoreAndReturnToParent();
     }
-  }
-
-  template <typename... Ts> static THandler* handlerFactory(Ts&&... args) {
-    return new THandler(std::forward<Ts>(args)...);
   }
 
   std::vector<T>* _pArray = nullptr;
@@ -683,19 +684,25 @@ class CESIUMJSONREADER_API
     : public JsonHandler {
 public:
   /** @brief The destination type. */
-  using ValueType = std::vector<T>;
+  using ValueType = std::vector<std::vector<T>>;
 
   /**
    * @brief Creates a new \ref ArrayJsonHandler.
    *
-   * @param args The arguments passed to the constructor of THandler when it's
-   * instantiated.
+   * @param args The arguments passed to the constructor of THandler each time
+   * an element handler is created. They are held by reference, so they must
+   * be lvalues that outlive this handler, such as the reader's
+   * JsonReaderOptions.
    */
   template <typename... Ts>
+    requires(std::is_lvalue_reference_v<Ts> && ...)
   ArrayJsonHandler(Ts&&... args) noexcept
       : JsonHandler(),
-        _handlerFactory(
-            std::bind(handlerFactory<Ts...>, std::forward<Ts>(args)...)),
+        // Capture the arguments by reference. std::bind would copy each one,
+        // and the argument is usually the whole JsonReaderOptions.
+        _handlerFactory([&args...]() {
+          return new ArrayJsonHandler<T, THandler>(args...);
+        }),
         _elementHandler() {}
 
   /**
@@ -781,11 +788,6 @@ private:
       this->reportWarning(type + " is not allowed and has been ignored.");
       return this->ignoreAndReturnToParent();
     }
-  }
-
-  template <typename... Ts>
-  static ArrayJsonHandler<T, THandler>* handlerFactory(Ts&&... args) {
-    return new ArrayJsonHandler<T, THandler>(std::forward<Ts>(args)...);
   }
 
   std::vector<std::vector<T>>* _pArray = nullptr;
