@@ -41,6 +41,8 @@ cesium_target_include_directories(
 target_link_libraries(
     CesiumUtility
     PUBLIC
+        # Installed builds find itlib's header with cesium-native's own headers.
+        $<BUILD_INTERFACE:itlib::itlib>
         zlib-ng::zlib
         spdlog::spdlog
         glm::glm

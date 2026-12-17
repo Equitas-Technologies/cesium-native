@@ -35,6 +35,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <stdexcept>
@@ -924,18 +925,14 @@ void scaleWaterMask(
         waterMaskScale * (childID.tileID.y % 2);
   }
 
-  primitive.extras.insert_or_assign("OnlyWater", onlyWater);
-  primitive.extras.insert_or_assign("OnlyLand", onlyLand);
+  primitive.extras["OnlyWater"] = onlyWater;
+  primitive.extras["OnlyLand"] = onlyLand;
 
-  primitive.extras.insert_or_assign("WaterMaskTex", waterMaskTextureId);
+  primitive.extras["WaterMaskTex"] = waterMaskTextureId;
 
-  primitive.extras.insert_or_assign(
-      "WaterMaskTranslationX",
-      waterMaskTranslationX);
-  primitive.extras.insert_or_assign(
-      "WaterMaskTranslationY",
-      waterMaskTranslationY);
-  primitive.extras.insert_or_assign("WaterMaskScale", waterMaskScale);
+  primitive.extras["WaterMaskTranslationX"] = waterMaskTranslationX;
+  primitive.extras["WaterMaskTranslationY"] = waterMaskTranslationY;
+  primitive.extras["WaterMaskScale"] = waterMaskScale;
 }
 
 bool upsamplePointsPrimitiveForRasterOverlays(
@@ -1470,10 +1467,23 @@ bool upsampleTrianglesPrimitiveForRasterOverlays(
 
   // add skirts to extras to be upsampled later if needed
   if (hasSkirt) {
-    CesiumUtility::JsonValue::Object extras =
+    // The skirt metadata replaces any existing properties of the same name,
+    // as std::map::merge into it did.
+    CesiumUtility::JsonValue::Object skirtExtras =
         SkirtMeshMetadata::createGltfExtras(*skirtMeshMetadata);
-    extras.merge(std::move(primitive.extras));
-    primitive.extras = std::move(extras);
+    std::vector<std::pair<std::string, CesiumUtility::JsonValue>> members;
+    members.reserve(skirtExtras.size() + primitive.extras.size());
+    std::move(
+        skirtExtras.begin(),
+        skirtExtras.end(),
+        std::back_inserter(members));
+    std::move(
+        primitive.extras.begin(),
+        primitive.extras.end(),
+        std::back_inserter(members));
+    primitive.extras = CesiumUtility::JsonValue::objectFromMembers(
+        std::move(members),
+        CesiumUtility::JsonValue::DuplicateKeys::KeepFirst);
   }
 
   primitive.indices = static_cast<int>(indexAccessorIndex);

@@ -1118,6 +1118,49 @@ TEST_CASE("Reads KHR_lights_punctual") {
   CHECK_EQ(node2.getExtension<ExtensionNodeKhrLightsPunctual>()->light, 2);
 }
 
+TEST_CASE(
+    "Extras and unknown properties keep the last value of a repeated "
+    "key, in key order") {
+  // A repeated key whose first value was an array used to crash the reader.
+  const std::string s = R"(
+    {
+        "asset" : {
+            "version" : "1.1"
+        },
+        "extras": {
+            "b": 1,
+            "a": [1, 2],
+            "c": {"z": 1, "y": 2},
+            "a": 3
+        },
+        "unknownZ": [1],
+        "unknownA": true,
+        "unknownZ": "last"
+    }
+  )";
+
+  GltfReader reader;
+  GltfReaderResult result = reader.readGltf(
+      std::span(reinterpret_cast<const std::byte*>(s.c_str()), s.size()));
+
+  REQUIRE(result.errors.empty());
+  REQUIRE(result.model.has_value());
+  const Model& model = result.model.value();
+
+  std::vector<std::string> keys;
+  for (const auto& [key, value] : model.extras) {
+    keys.push_back(key);
+  }
+  CHECK(keys == std::vector<std::string>{"a", "b", "c"});
+  CHECK(model.extras.find("a")->second.getUint64() == 3);
+  const JsonValue::Object& c = model.extras.find("c")->second.getObject();
+  CHECK(c.begin()->first == "y");
+
+  REQUIRE(model.unknownProperties.size() == 2);
+  CHECK(model.unknownProperties.find("unknownA")->second.getBool());
+  CHECK(model.unknownProperties.find("unknownZ")->second.getString() == "last");
+}
+
 TEST_CASE("Nested extras deserializes properly") {
   const std::string s = R"(
     {

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace CesiumUtility {
@@ -298,11 +299,17 @@ JsonValue JsonHelpers::toJsonValue(const rapidjson::Value& json) {
     }
     return arr;
   } else if (json.IsObject()) {
-    JsonValue::Object obj;
+    // Sorting once is O(n log n); inserting each member into the sorted
+    // object would be O(n²). The first value of a repeated key is kept, as
+    // before.
+    std::vector<std::pair<std::string, JsonValue>> members;
+    members.reserve(json.MemberCount());
     for (auto& [key, value] : json.GetObject()) {
-      obj.emplace(key.GetString(), JsonHelpers::toJsonValue(value));
+      members.emplace_back(key.GetString(), JsonHelpers::toJsonValue(value));
     }
-    return obj;
+    return JsonValue::objectFromMembers(
+        std::move(members),
+        JsonValue::DuplicateKeys::KeepFirst);
   }
 
   return JsonValue::Null();

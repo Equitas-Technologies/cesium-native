@@ -4,6 +4,10 @@
 #include <CesiumJsonReader/Library.h>
 #include <CesiumUtility/JsonValue.h>
 
+#include <string>
+#include <utility>
+#include <vector>
+
 namespace CesiumJsonReader {
 
 /**
@@ -56,6 +60,11 @@ private:
   IJsonHandler* doneElement();
 
   std::vector<CesiumUtility::JsonValue*> _stack;
+  // The properties read so far of each object still being read, innermost
+  // last. Each becomes a JsonValue::Object when the object ends, which sorts
+  // it once instead of inserting each property into a sorted object.
+  std::vector<std::vector<std::pair<std::string, CesiumUtility::JsonValue>>>
+      _pendingObjects;
 };
 
 } // namespace CesiumJsonReader

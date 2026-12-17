@@ -48,6 +48,12 @@
     "license": ["MIT"]
   },
   {
+    "name": "itlib",
+    "url": "https://github.com/iboB/itlib",
+    "version": "1.12.2",
+    "license": ["MIT"]
+  },
+  {
     "name": "KTX-Software",
     "url": "https://github.com/CesiumGS/KTX-Software",
     "version": "4.4.2",

@@ -6,7 +6,9 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
+#include <vector>
 
 namespace CesiumJsonReader {
 namespace {
@@ -28,8 +30,14 @@ void JsonObjectJsonHandler::reset(
     IJsonHandler* pParent,
     CesiumUtility::JsonValue* pValue) {
   JsonHandler::reset(pParent);
+  // The value read replaces whatever the destination held. Otherwise a
+  // repeated key whose earlier value was an array, read through a dictionary
+  // or an object's unknown properties, would have the new value appended to
+  // that array, leaving this handler's stack out of step with the JSON.
+  *pValue = CesiumUtility::JsonValue();
   this->_stack.clear();
   this->_stack.push_back(pValue);
+  this->_pendingObjects.clear();
 }
 
 IJsonHandler* JsonObjectJsonHandler::readNull() {
@@ -92,21 +100,28 @@ IJsonHandler* JsonObjectJsonHandler::readObjectStart() {
     current = CesiumUtility::JsonValue::Object();
   }
 
+  // Moving a vector keeps its elements where they are, so the stack's
+  // pointers into outer objects' properties survive this reallocating.
+  this->_pendingObjects.emplace_back();
+
   return this;
 }
 
 IJsonHandler*
 JsonObjectJsonHandler::readObjectKey(const std::string_view& str) {
-  CesiumUtility::JsonValue& json = *this->_stack.back();
-  CesiumUtility::JsonValue::Object* pObject =
-      std::get_if<CesiumUtility::JsonValue::Object>(&json.value);
-
-  auto it = pObject->emplace(str, CesiumUtility::JsonValue()).first;
-  this->_stack.push_back(&it->second);
+  // Each occurrence of a repeated key gets its own value, and the last one is
+  // kept when the object ends, as when each value replaced the one before.
+  auto& members = this->_pendingObjects.back();
+  members.emplace_back(std::string(str), CesiumUtility::JsonValue());
+  this->_stack.push_back(&members.back().second);
   return this;
 }
 
 IJsonHandler* JsonObjectJsonHandler::readObjectEnd() {
+  *this->_stack.back() = CesiumUtility::JsonValue::objectFromMembers(
+      std::move(this->_pendingObjects.back()),
+      CesiumUtility::JsonValue::DuplicateKeys::KeepLast);
+  this->_pendingObjects.pop_back();
   return this->doneElement();
 }
 

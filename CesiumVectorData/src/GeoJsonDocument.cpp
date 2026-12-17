@@ -49,16 +49,21 @@ template <typename Predicate>
 JsonValue::Object collectForeignMembers(
     const rapidjson::Value::ConstObject& obj,
     const Predicate& predicate) {
-  JsonValue::Object newObj;
+  std::vector<std::pair<std::string, JsonValue>> members;
+  members.reserve(obj.MemberCount());
 
   for (auto it = obj.MemberBegin(); it != obj.MemberEnd(); ++it) {
-    const std::string& name = it->name.GetString();
+    std::string name = it->name.GetString();
     if (name != "type" && name != "bbox" && !predicate(name)) {
-      newObj.emplace(name, JsonHelpers::toJsonValue(it->value));
+      members.emplace_back(
+          std::move(name),
+          JsonHelpers::toJsonValue(it->value));
     }
   }
 
-  return newObj;
+  return JsonValue::objectFromMembers(
+      std::move(members),
+      JsonValue::DuplicateKeys::KeepFirst);
 }
 
 // GeoJSON position is an array of two or three components, representing

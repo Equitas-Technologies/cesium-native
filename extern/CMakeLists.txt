@@ -15,6 +15,14 @@ add_library(earcut INTERFACE)
 find_path(EARCUT_HPP_INCLUDE_DIRS "mapbox/earcut.hpp")
 target_include_directories(earcut INTERFACE "${EARCUT_HPP_INCLUDE_DIRS}")
 
+# itlib is header-only and has no CMake config. It is imported so that its
+# header is a system header, and so exempt from cesium-native's warnings.
+find_path(ITLIB_INCLUDE_DIRS "itlib/flat_map.hpp" REQUIRED)
+add_library(itlib::itlib IMPORTED INTERFACE GLOBAL)
+set_target_properties(itlib::itlib PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "${ITLIB_INCLUDE_DIRS}"
+)
+
 # picosha2 also doesn't contain a CMake config, so we construct a fake header-only import library here
 add_library(picosha2::picosha2 IMPORTED INTERFACE GLOBAL)
 set_target_properties(picosha2::picosha2 PROPERTIES

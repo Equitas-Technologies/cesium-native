@@ -5,6 +5,7 @@
 ##### Breaking Changes :mega:
 
 - Generated glTF, 3D Tiles and quantized-mesh classes now declare their constructors and assignment operators, so they are no longer aggregates and cannot be brace-initialized with member values. Default-construct them and assign the members instead.
+- `JsonValue::Object`, the type of `ExtensibleObject::extras` and `ExtensibleObject::unknownProperties` among others, is now `itlib::flat_map<std::string, JsonValue>`, a vector of properties sorted by key, instead of `std::map<std::string, JsonValue>`. It iterates in the same order and supports `find`, `operator[]`, `emplace`, `erase`, `at`, `count` and range-based `for` loops, but not `insert_or_assign`, `try_emplace`, `merge` or `contains`. Its keys are not `const`, so don't modify one through an iterator. Adding or removing a property invalidates iterators and references to every property, and adding many properties one at a time takes quadratic time: build a large object with the new `JsonValue::objectFromMembers` instead. [itlib](https://github.com/iboB/itlib), a header-only library, is a new public dependency.
 
 ##### Additions :tada:
 
@@ -14,6 +15,8 @@
 - `JsonValue`, `ExtensibleObject` and all generated glTF, 3D Tiles and quantized-mesh classes now have `noexcept` move constructors and move assignment operators. With MSVC, whose `std::map` and `std::unordered_map` move constructors are not `noexcept`, these types were not nothrow movable, so `std::vector` copied them instead of moving them whenever it grew.
 - Added `TieredCacheDatabase`, an `ICacheDatabase` that keeps responses in a memory tier evicted by GDSF, which favors small, frequently requested responses, backed by an LMDB file evicted first in, first out. A background thread writes responses to LMDB in batches, so storing a response doesn't wait for the disk, and reading one from memory takes microseconds. By default the cache lasts only as long as the process; set `Options::persistent` to keep the LMDB file and reopen it in later runs. LMDB is a new dependency, built from an overlay port at version 0.9.36. WebAssembly and Universal Windows Platform builds leave it out, and `TieredCacheDatabase` keeps responses in memory only there.
 - `JsonHelpers::toJsonValue` now reserves space for each array before filling it, so that converting a large RapidJSON array, such as GeoJSON coordinates, no longer reallocates the array as it grows. Converting 100,000 arrays of 16 numbers takes about half as long.
+- Added `JsonValue::objectFromMembers`, which builds a `JsonValue::Object` from properties in any order by sorting them once, keeping either the first or the last value of a repeated key. The JSON readers and `JsonHelpers::toJsonValue` now build objects this way. `DictionaryJsonHandler` can now read into an `itlib::flat_map`.
+- JSON objects (`JsonValue::Object`) now use about a third less memory, copy about four times faster, iterate several times faster and never allocate when moved. The gains are largest with MSVC, whose `std::map` allocates even to move: reading a GeoJSON file of 100,000 features takes about 30% less time with MSVC, and about 3% less with libc++.
 - Added the `CESIUM_DISABLE_SQLITE` CMake option, which leaves out `SqliteCache` and `DebugTileStateDatabase` so that cesium-native doesn't depend on SQLite, and the `CESIUM_DISABLE_LMDB` option, which leaves out the disk tier of `TieredCacheDatabase`. `SqliteCache` remains available by default.
 
 ##### Fixes :wrench:
@@ -24,6 +27,7 @@
 - `PropertyTablePropertyViewStatus::ErrorInvalidPropertyTable` had the same value as `PropertyViewStatus::ErrorInvalidEnum`, so the two could not be told apart. The `PropertyTablePropertyViewStatus` error codes now start at 15, and each code from `ErrorInvalidPropertyTable` onward is one higher than before.
 - `FeatureIdTextureView` now rejects a feature ID texture that names a channel its image does not have, with `ErrorInvalidChannels`. Previously only the number of channels was checked against the image, so sampling could read past the end of the pixel data.
 - `AsyncSystem::all` now compiles with Visual Studio 2019 when given futures that resolve to `void`.
+- Fixed a crash when reading JSON in which a repeated key's earlier value was an array, such as `{"a": [1], "a": 2}` in glTF or 3D Tiles extras, unknown properties or unrecognized extensions. The second value was appended to the array, leaving `JsonObjectJsonHandler` out of step with the JSON. The last value of a repeated key is now kept, as it already was for other values.
 
 ### v0.67.0 - 2026-12-01
 

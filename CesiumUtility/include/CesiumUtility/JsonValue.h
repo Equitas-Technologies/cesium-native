@@ -2,10 +2,11 @@
 
 #include <CesiumUtility/Library.h>
 
+#include <itlib/flat_map.hpp>
+
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
-#include <map>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -69,8 +70,42 @@ public:
 
   /**
    * @brief The type to represent an `Object` JSON value.
+   *
+   * This is a sorted vector of key-value pairs rather than a tree, so it
+   * iterates in key order like `std::map`, but it uses less memory, copies
+   * and iterates faster, and moves without allocating. Its key type is not
+   * `const`: don't modify a key through an iterator, as that would break the
+   * order. Adding or removing a property invalidates iterators and references
+   * to every property, and adding properties one at a time takes quadratic
+   * time, so build a large object with @ref JsonValue::objectFromMembers.
    */
-  using Object = std::map<std::string, JsonValue>;
+  using Object = itlib::flat_map<std::string, JsonValue>;
+
+  /**
+   * @brief Which value @ref JsonValue::objectFromMembers keeps when a key
+   * appears more than once.
+   */
+  enum class DuplicateKeys {
+    /** @brief Keep the first value, as `std::map::emplace` does. */
+    KeepFirst,
+    /** @brief Keep the last value, as assigning each value in turn does. */
+    KeepLast
+  };
+
+  /**
+   * @brief Creates an @ref Object from properties in any order.
+   *
+   * This sorts the properties once, so it takes O(n log n) time where adding
+   * them to an @ref Object one at a time takes O(n²).
+   *
+   * @param members The properties. Their order is not significant, except to
+   * decide which value of a repeated key is kept.
+   * @param duplicates Which value to keep when a key appears more than once.
+   * @returns The object.
+   */
+  static Object objectFromMembers(
+      std::vector<std::pair<std::string, JsonValue>>&& members,
+      DuplicateKeys duplicates);
 
   /**
    * @brief The type to represent an `Array` JSON value.
@@ -169,12 +204,12 @@ public:
   /**
    * @brief Creates an `Object` JSON value with the given properties.
    */
-  JsonValue(const std::map<std::string, JsonValue>& v) : value(v) {}
+  JsonValue(const Object& v) : value(v) {}
 
   /**
    * @brief Creates an `Object` JSON value with the given properties.
    */
-  JsonValue(std::map<std::string, JsonValue>&& v) : value(std::move(v)) {}
+  JsonValue(Object&& v) noexcept : value(std::move(v)) {}
 
   /**
    * @brief Creates an `Array` JSON value with the given elements.
@@ -198,9 +233,8 @@ public:
   /**
    * @brief Moves another JSON value into a new one.
    *
-   * This is `noexcept` even where the standard library's `std::map` move
-   * constructor is not (as in MSVC's, which allocates), so that containers
-   * such as `std::vector` move `JsonValue` instances instead of copying them.
+   * This is `noexcept`, so that containers such as `std::vector` move
+   * `JsonValue` instances instead of copying them.
    */
   JsonValue(JsonValue&& rhs) noexcept = default;
 
@@ -214,10 +248,14 @@ public:
   ~JsonValue() = default;
 
   /**
-   * @brief Creates an JSON value from the given initializer list.
+   * @brief Creates an `Object` JSON value from the given initializer list.
+   *
+   * If a key appears more than once, the first value is kept.
    */
   JsonValue(std::initializer_list<std::pair<const std::string, JsonValue>> v)
-      : value(std::map<std::string, JsonValue>(v)) {}
+      : value(objectFromMembers(
+            std::vector<std::pair<std::string, JsonValue>>(v.begin(), v.end()),
+            DuplicateKeys::KeepFirst)) {}
 
   /**
    * @brief Attempts to obtain a pointer to a \ref JsonValue for the given key

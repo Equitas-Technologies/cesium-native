@@ -14,6 +14,7 @@
     "doctest",
     "expected-lite",
     "glm",
+    "itlib",
     "ms-gsl",
     "rapidjson",
     "spdlog",

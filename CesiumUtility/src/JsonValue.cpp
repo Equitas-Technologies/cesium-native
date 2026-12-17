@@ -5,10 +5,42 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
 namespace CesiumUtility {
+
+JsonValue::Object JsonValue::objectFromMembers(
+    std::vector<std::pair<std::string, JsonValue>>&& members,
+    DuplicateKeys duplicates) {
+  // A stable sort keeps repeated keys in their original order, so that the
+  // first or last of each run is the first or last value given.
+  std::stable_sort(
+      members.begin(),
+      members.end(),
+      [](const std::pair<std::string, JsonValue>& a,
+         const std::pair<std::string, JsonValue>& b) {
+        return a.first < b.first;
+      });
+
+  auto out = members.begin();
+  for (auto it = members.begin(); it != members.end();) {
+    auto runEnd = it + 1;
+    while (runEnd != members.end() && runEnd->first == it->first) {
+      ++runEnd;
+    }
+    auto keep = duplicates == DuplicateKeys::KeepFirst ? it : runEnd - 1;
+    if (out != keep) {
+      *out = std::move(*keep);
+    }
+    ++out;
+    it = runEnd;
+  }
+  members.erase(out, members.end());
+
+  return Object(std::move(members), itlib::flat_map_ready_tag{});
+}
 
 namespace {
 
