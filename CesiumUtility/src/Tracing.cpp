@@ -1,6 +1,7 @@
 
 #ifndef CESIUM_OVERRIDE_TRACING
 
+#include <CesiumUtility/Assert.h>
 #include <CesiumUtility/Tracing.h>
 
 #if CESIUM_TRACING_ENABLED

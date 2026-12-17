@@ -157,7 +157,7 @@
  * @param name A human-friendly name for this set of tracks.
  */
 #define CESIUM_TRACE_DECLARE_TRACK_SET(id, name)                               \
-  CesiumUtility::CesiumImpl::TrackSet id { name }
+  CesiumUtility::CesiumImpl::TrackSet id{name};
 
 /**
  * @brief Begins using a track set in this thread.

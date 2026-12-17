@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace CesiumUtility {
+/** \cond Doxygen_Suppress */
 namespace CesiumImpl {
 
 // This function is adapted from Boost v1.86.0, `hash_mix_impl<64>` function.
@@ -97,8 +99,7 @@ template <> struct HashMix<32> {
 };
 
 } // namespace CesiumImpl
-
-namespace CesiumUtility {
+/** \endcond */
 
 /**
  * @brief Contains functions for working with hashes.
