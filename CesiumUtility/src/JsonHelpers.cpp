@@ -292,6 +292,7 @@ JsonValue JsonHelpers::toJsonValue(const rapidjson::Value& json) {
     return JsonValue(json.GetUint());
   } else if (json.IsArray()) {
     JsonValue::Array arr;
+    arr.reserve(json.Size());
     for (auto& value : json.GetArray()) {
       arr.emplace_back(JsonHelpers::toJsonValue(value));
     }
