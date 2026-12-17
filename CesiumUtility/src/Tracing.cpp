@@ -220,10 +220,12 @@ TrackSet::TrackSet(TrackSet&& rhs) noexcept : name(), tracks(), mutex() {
 }
 
 TrackSet& TrackSet::operator=(TrackSet&& rhs) noexcept {
-  std::scoped_lock lock(rhs.mutex);
-  std::scoped_lock lock2(this->mutex);
-  name = std::move(rhs.name);
-  tracks = std::move(rhs.tracks);
+  if (this != &rhs) {
+    std::scoped_lock lock(this->mutex, rhs.mutex);
+    name = std::move(rhs.name);
+    tracks = std::move(rhs.tracks);
+    rhs.tracks.clear();
+  }
   return *this;
 }
 
