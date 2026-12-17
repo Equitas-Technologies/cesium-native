@@ -411,25 +411,34 @@ private:
             .then(
                 async::inline_scheduler(),
                 [](std::vector<TTaskType>&& tasks) {
-                  if constexpr (std::is_void_v<T>) {
-                    // Tasks return void. "Get" each task so that error
-                    // information is propagated.
-                    for (auto it = tasks.begin(); it != tasks.end(); ++it) {
-                      it->get();
-                    }
-                  } else {
-                    // Get all the results. If any tasks rejected, we'll bail
-                    // with an exception.
-                    std::vector<T> results;
-                    results.reserve(tasks.size());
-
-                    for (auto it = tasks.begin(); it != tasks.end(); ++it) {
-                      results.emplace_back(std::move(it->get()));
-                    }
-                    return results;
-                  }
+                  return getAllResults<T>(std::move(tasks));
                 });
     return Future<AllValueType<T>>(this->_pSchedulers, std::move(task));
+  }
+
+  // Gets the result of every completed task for 'all'. This is a separate
+  // function, rather than part of the continuation lambda above, because
+  // Visual Studio 2019 compiles the discarded branch of an 'if constexpr' in
+  // a lambda inside a template, and std::vector<void> doesn't compile.
+  template <typename T, typename TTaskType>
+  static AllValueType<T> getAllResults(std::vector<TTaskType>&& tasks) {
+    if constexpr (std::is_void_v<T>) {
+      // Tasks return void. "Get" each task so that error information is
+      // propagated.
+      for (auto it = tasks.begin(); it != tasks.end(); ++it) {
+        it->get();
+      }
+    } else {
+      // Get all the results. If any tasks rejected, we'll bail with an
+      // exception.
+      std::vector<T> results;
+      results.reserve(tasks.size());
+
+      for (auto it = tasks.begin(); it != tasks.end(); ++it) {
+        results.emplace_back(std::move(it->get()));
+      }
+      return results;
+    }
   }
 
   std::shared_ptr<CesiumImpl::AsyncSystemSchedulers> _pSchedulers;

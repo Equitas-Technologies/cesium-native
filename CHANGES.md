@@ -20,6 +20,7 @@
 - `QuantizedMeshLoader` now rejects quantized-mesh tiles with out-of-range triangle or edge indices instead of reading and writing out of bounds. It also handles empty edges and guards against overflow in vertex and index counts.
 - `PropertyTablePropertyViewStatus::ErrorInvalidPropertyTable` had the same value as `PropertyViewStatus::ErrorInvalidEnum`, so the two could not be told apart. The `PropertyTablePropertyViewStatus` error codes now start at 15, and each code from `ErrorInvalidPropertyTable` onward is one higher than before.
 - `FeatureIdTextureView` now rejects a feature ID texture that names a channel its image does not have, with `ErrorInvalidChannels`. Previously only the number of channels was checked against the image, so sampling could read past the end of the pixel data.
+- `AsyncSystem::all` now compiles with Visual Studio 2019 when given futures that resolve to `void`.
 
 ### v0.67.0 - 2026-12-01
 
