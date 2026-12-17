@@ -88,13 +88,17 @@ Future<TileLoadResult> loadTile(
        9000.0,
        Ellipsoid::WGS84}});
 
+  // TileLoadInput holds references, so these must outlive it.
+  TilesetContentOptions contentOptions;
+  std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+  std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
   TileLoadInput loadInput{
       tile,
-      {},
+      contentOptions,
       asyncSystem,
       pAssetAccessor,
-      spdlog::default_logger(),
-      {}};
+      pLogger,
+      requestHeaders};
 
   auto tileLoadResultFuture = loader.loadTileContent(loadInput);
 
@@ -554,12 +558,17 @@ TEST_CASE("Test create layer json terrain loader") {
          Ellipsoid::WGS84}});
 
     // Create TileLoadInput with correct constructor parameters
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pHeaderTrackingAccessor;
     TileLoadInput loadInput(
         tile,
-        {}, // TilesetContentOptions
+        contentOptions, // TilesetContentOptions
         asyncSystem,
-        pHeaderTrackingAccessor,
-        spdlog::default_logger(),
+        pAssetAccessor,
+        pLogger,
         customHeaders,
         Ellipsoid::WGS84);
 

@@ -306,13 +306,20 @@ TEST_CASE("Test creating tileset json loader") {
     CHECK(pRootTile->getChildren().size() == 1);
 
     Tile& child = pRootTile->getChildren().front();
-    auto future = loaderResult.pLoader->loadTileContent(TileLoadInput{
-        child,
-        {},
-        asyncSystem,
-        pMockAssetAccessor,
-        spdlog::default_logger(),
-        {}});
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pMockAssetAccessor;
+    auto future = loaderResult.pLoader->loadTileContent(
+        TileLoadInput{
+            child,
+            contentOptions,
+            asyncSystem,
+            pAssetAccessor,
+            pLogger,
+            requestHeaders});
     TileLoadResult result = future.wait();
     REQUIRE(result.state == TileLoadResultState::Success);
     TileEmptyContent* emptyContent =
@@ -548,13 +555,19 @@ TEST_CASE("Test loading individual tile of tileset json") {
 
     {
       // loader will tell to retry later since it needs subtree
+      // TileLoadInput holds references, so these must outlive it.
+      TilesetContentOptions contentOptions;
+      std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+      std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+      std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+          pMockAssetAccessor;
       TileLoadInput loadInput{
           implicitTile,
-          {},
+          contentOptions,
           asyncSystem,
-          pMockAssetAccessor,
-          spdlog::default_logger(),
-          {}};
+          pAssetAccessor,
+          pLogger,
+          requestHeaders};
       auto implicitContentResultFuture =
           loaderResult.pLoader->loadTileContent(loadInput);
 
@@ -566,13 +579,19 @@ TEST_CASE("Test loading individual tile of tileset json") {
 
     {
       // loader will be able to load the tile the second time around
+      // TileLoadInput holds references, so these must outlive it.
+      TilesetContentOptions contentOptions;
+      std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+      std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+      std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+          pMockAssetAccessor;
       TileLoadInput loadInput{
           implicitTile,
-          {},
+          contentOptions,
           asyncSystem,
-          pMockAssetAccessor,
-          spdlog::default_logger(),
-          {}};
+          pAssetAccessor,
+          pLogger,
+          requestHeaders};
       auto implicitContentResultFuture =
           loaderResult.pLoader->loadTileContent(loadInput);
 

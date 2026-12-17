@@ -79,13 +79,19 @@ TEST_CASE("Test implicit quadtree loader") {
     Tile tile(&loader);
     tile.setTileID("This is a test tile");
 
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pMockedAssetAccessor;
     TileLoadInput loadInput{
         tile,
-        {},
+        contentOptions,
         asyncSystem,
-        pMockedAssetAccessor,
-        spdlog::default_logger(),
-        {}};
+        pAssetAccessor,
+        pLogger,
+        requestHeaders};
 
     auto tileLoadResultFuture = loader.loadTileContent(loadInput);
 
@@ -111,13 +117,19 @@ TEST_CASE("Test implicit quadtree loader") {
     Tile tile(&loader);
     tile.setTileID(QuadtreeTileID{1, 0, 1});
 
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pMockedAssetAccessor;
     TileLoadInput loadInput{
         tile,
-        {},
+        contentOptions,
         asyncSystem,
-        pMockedAssetAccessor,
-        spdlog::default_logger(),
-        {}};
+        pAssetAccessor,
+        pLogger,
+        requestHeaders};
 
     auto tileLoadResultFuture = loader.loadTileContent(loadInput);
 
@@ -163,13 +175,19 @@ TEST_CASE("Test implicit quadtree loader") {
     Tile tile(&loader);
     tile.setTileID(QuadtreeTileID{2, 1, 1});
 
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pMockedAssetAccessor;
     TileLoadInput loadInput{
         tile,
-        {},
+        contentOptions,
         asyncSystem,
-        pMockedAssetAccessor,
-        spdlog::default_logger(),
-        {}};
+        pAssetAccessor,
+        pLogger,
+        requestHeaders};
 
     auto tileLoadResultFuture = loader.loadTileContent(loadInput);
 
@@ -216,13 +234,19 @@ TEST_CASE("Test implicit quadtree loader") {
     Tile tile(&loader);
     tile.setTileID(QuadtreeTileID{2, 1, 1});
 
+    // TileLoadInput holds references, so these must outlive it.
+    TilesetContentOptions contentOptions;
+    std::shared_ptr<spdlog::logger> pLogger = spdlog::default_logger();
+    std::vector<CesiumAsync::IAssetAccessor::THeader> requestHeaders;
+    std::shared_ptr<CesiumAsync::IAssetAccessor> pAssetAccessor =
+        pMockedAssetAccessor;
     TileLoadInput loadInput{
         tile,
-        {},
+        contentOptions,
         asyncSystem,
-        pMockedAssetAccessor,
-        spdlog::default_logger(),
-        {}};
+        pAssetAccessor,
+        pLogger,
+        requestHeaders};
 
     auto tileLoadResultFuture = loader.loadTileContent(loadInput);
 
