@@ -2313,3 +2313,50 @@ TEST_CASE(
              ->hasExtension<ExtensionKhrTextureTransform>());
   CHECK(!material.normalTexture->hasExtension<ExtensionKhrTextureTransform>());
 }
+
+TEST_CASE(
+    "Converting a triangle strip or fan with one vertex produces no "
+    "triangles") {
+  // One position and no indices: too few for a single triangle.
+  const std::string gltf = R"({
+    "asset": {"version": "2.0"},
+    "buffers": [{
+      "byteLength": 12,
+      "uri": "data:application/octet-stream;base64,AAAAAAAAAAAAAAAA"
+    }],
+    "bufferViews": [{"buffer": 0, "byteLength": 12}],
+    "accessors": [{
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1,
+      "type": "VEC3",
+      "min": [0, 0, 0],
+      "max": [0, 0, 0]
+    }],
+    "meshes": [
+      {"primitives": [{"attributes": {"POSITION": 0}, "mode": 5}]},
+      {"primitives": [{"attributes": {"POSITION": 0}, "mode": 6}]}
+    ]
+  })";
+
+  GltfReaderOptions options;
+  options.primitiveModeOptions.convertTriangleStrip = true;
+  options.primitiveModeOptions.convertTriangleFan = true;
+
+  GltfReader reader;
+  GltfReaderResult result = reader.readGltf(
+      std::span(reinterpret_cast<const std::byte*>(gltf.data()), gltf.size()),
+      options);
+  REQUIRE(result.model);
+  CHECK(result.errors.empty());
+
+  const Model& model = result.model.value();
+  REQUIRE_EQ(model.meshes.size(), 2);
+  for (const Mesh& mesh : model.meshes) {
+    REQUIRE_EQ(mesh.primitives.size(), 1);
+    const MeshPrimitive& primitive = mesh.primitives[0];
+    CHECK_EQ(primitive.mode, MeshPrimitive::Mode::TRIANGLES);
+    AccessorView<uint8_t> indices(model, primitive.indices);
+    CHECK_EQ(indices.size(), 0);
+  }
+}

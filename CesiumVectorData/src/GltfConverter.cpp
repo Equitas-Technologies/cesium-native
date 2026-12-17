@@ -75,16 +75,22 @@ std::vector<uint32_t> lineStringToLines(size_t startIndex, size_t count) {
 using PolygonRing = std::vector<glm::dvec3>;
 using Polygon = std::vector<PolygonRing>;
 
+// The last position of a GeoJSON polygon ring repeats the first, so it is left
+// out. Parsed rings have at least four positions, but a ring built in code
+// might be empty.
+size_t uniqueRingPositions(const PolygonRing& ring) {
+  return ring.empty() ? 0 : ring.size() - 1;
+}
+
 std::vector<uint32_t> triangulatePolygon(const Polygon& polygonIn) {
   using Point = std::array<double, 2>;
   std::vector<std::vector<Point>> polygon;
   polygon.reserve(polygonIn.size());
   for (const PolygonRing& ring : polygonIn) {
     auto& ringCopy = polygon.emplace_back();
-    ringCopy.reserve(ring.size() - 1);
-    // The last coordinate of a GeoJson polygon ring is identical to the first,
-    // and earcut should work without it.
-    for (size_t i = 0; i < ring.size() - 1; i++) {
+    const size_t count = uniqueRingPositions(ring);
+    ringCopy.reserve(count);
+    for (size_t i = 0; i < count; i++) {
       ringCopy.push_back(Point{ring[i][0], ring[i][1]});
     }
   }
@@ -253,8 +259,8 @@ struct GltfConverterImpl {
     uint32_t elementBase = uint32_t(this->globalCoordinates.size());
     uint32_t featureId = getFeatureId(pFeature, this->polys);
     for (const PolygonRing& contour : polygonRings) {
-      // The last coordinate is identical to the first.
-      for (size_t i = 0; i < contour.size() - 1; ++i) {
+      const size_t count = uniqueRingPositions(contour);
+      for (size_t i = 0; i < count; ++i) {
         this->addGeoJsonCoordinate(contour[i], featureId);
       }
     }

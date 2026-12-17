@@ -69,6 +69,17 @@ using namespace CesiumUtility;
 
 namespace CesiumVectorOverlays {
 namespace {
+
+// Makes room to append `count` elements without a reallocation, growing
+// geometrically so that repeated calls take linear time overall. A plain
+// `reserve(size() + count)` would reallocate on every call.
+template <typename T>
+void reserveToAppend(std::vector<T>& vector, size_t count) {
+  const size_t required = vector.size() + count;
+  if (required > vector.capacity()) {
+    vector.reserve(std::max(required, vector.capacity() * 2));
+  }
+}
 struct VectorRenderContent {
   CesiumVectorData::VectorStyle defaultStyle;
 
@@ -172,6 +183,8 @@ CesiumAsync::Future<CesiumUtility::Result<VectorRenderContent*>> vectorizeModel(
                 : nullptr;
 
         if (primitive.mode == CesiumGltf::MeshPrimitive::Mode::POINTS) {
+          reserveToAppend(pContent->points, size_t(positionView.size()));
+          reserveToAppend(pointFeatureIds, size_t(positionView.size()));
           for (int64_t i = 0; i < positionView.size(); i++) {
             const glm::vec3 position = positionView[i];
             const glm::dvec4 transformedPosition =
@@ -278,8 +291,14 @@ CesiumAsync::Future<CesiumUtility::Result<VectorRenderContent*>> vectorizeModel(
           const int64_t maxPolygonIndex = std::visit(
               CesiumGltf::MaxIndexValueFromAccessor{},
               loopIndicesView);
-          pContent->polygons.reserve(
-              pContent->polygons.size() + static_cast<size_t>(numPolygons));
+          if (numPolygons > 0) {
+            reserveToAppend(
+                pContent->polygons,
+                static_cast<size_t>(numPolygons));
+            reserveToAppend(
+                polygonFeatureIds,
+                static_cast<size_t>(numPolygons));
+          }
 
           for (int64_t i = 0; i < numPolygons; i++) {
             const int64_t loopIndicesOffset = std::visit(
@@ -294,6 +313,10 @@ CesiumAsync::Future<CesiumUtility::Result<VectorRenderContent*>> vectorizeModel(
                                           loopIndicesView);
 
             std::vector<CesiumGeospatial::Cartographic> vertices;
+            vertices.reserve(
+                static_cast<size_t>(std::max(
+                    nextLoopIndicesOffset - loopIndicesOffset,
+                    int64_t(0))));
             int64_t startIndex = std::visit(
                 CesiumGltf::IndexFromAccessor{loopIndicesOffset},
                 loopIndicesView);

@@ -187,3 +187,44 @@ TEST_CASE("Convert GeoJSON schema") {
         ClassProperty::ComponentType::INT64);
   }
 }
+
+TEST_CASE("Converting a polygon with an empty ring") {
+  // GeoJsonDocument::fromGeoJson rejects rings with fewer than four positions,
+  // but a document built in code can contain an empty one.
+  GeoJsonPolygon polygon;
+  polygon.coordinates = {
+      {glm::dvec3(0.0, 0.0, 0.0),
+       glm::dvec3(0.001, 0.0, 0.0),
+       glm::dvec3(0.0, 0.001, 0.0),
+       glm::dvec3(0.0, 0.0, 0.0)},
+      {}};
+  GeoJsonDocument document(GeoJsonObject{std::move(polygon)}, {});
+
+  ConverterResult result = GltfConverter::convert(document, Ellipsoid::WGS84);
+  REQUIRE(result.value);
+
+  // The outer ring still makes one triangle from its three unique positions.
+  size_t triangleIndices = 0;
+  size_t positions = 0;
+  result.value->forEachPrimitiveInScene(
+      -1,
+      [&](const Model& model,
+          const Node&,
+          const Mesh&,
+          const MeshPrimitive& primitive,
+          const glm::dmat4&) {
+        if (primitive.mode != MeshPrimitive::Mode::TRIANGLES) {
+          return;
+        }
+        triangleIndices += size_t(
+            std::visit(
+                NumIndicesFromAccessor{},
+                getIndexAccessorView(model, primitive)));
+        positions += size_t(
+            std::visit(
+                CountFromAccessor{},
+                getPositionAccessorView(model, primitive)));
+      });
+  CHECK(triangleIndices == 3);
+  CHECK(positions == 3);
+}

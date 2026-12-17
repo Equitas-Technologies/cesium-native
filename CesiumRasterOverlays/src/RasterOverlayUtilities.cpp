@@ -50,6 +50,21 @@ using namespace CesiumGltfContent;
 using namespace CesiumGeometry;
 using namespace CesiumGeospatial;
 
+namespace {
+
+// Makes room to append `count` elements without a reallocation, growing
+// geometrically so that repeated calls take linear time overall. A plain
+// `reserve(size() + count)` would reallocate on every call.
+template <typename T>
+void reserveToAppend(std::vector<T>& vector, size_t count) {
+  const size_t required = vector.size() + count;
+  if (required > vector.capacity()) {
+    vector.reserve(std::max(required, vector.capacity() * 2));
+  }
+}
+
+} // namespace
+
 namespace CesiumRasterOverlays {
 
 /*static*/ std::optional<RasterOverlayDetails>
@@ -163,9 +178,9 @@ RasterOverlayUtilities::createRasterOverlayTextureCoordinates(
         uvWriters.reserve(projections.size());
         mins.reserve(projections.size());
         maxs.reserve(projections.size());
-        buffers.reserve(buffers.size() + projections.size());
-        bufferViews.reserve(bufferViews.size() + projections.size());
-        accessors.reserve(accessors.size() + projections.size());
+        reserveToAppend(buffers, projections.size());
+        reserveToAppend(bufferViews, projections.size());
+        reserveToAppend(accessors, projections.size());
 
         const CesiumGltf::AccessorView<glm::vec3> positionView(
             gltf,
@@ -1070,7 +1085,6 @@ bool upsamplePointsPrimitiveForRasterOverlays(
 
     if (isU && isV) {
       for (const FloatVertexAttribute& attribute : attributes) {
-        newVertexFloats.reserve((size_t)attribute.numberOfFloatsPerVertex);
         const float* pFloats = reinterpret_cast<const float*>(
             attribute.buffer.data() + attribute.offset + i * attribute.stride);
         newVertexFloats.insert(

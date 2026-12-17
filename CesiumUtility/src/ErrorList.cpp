@@ -1,5 +1,6 @@
 #include <CesiumUtility/ErrorList.h>
 
+#include <iterator>
 #include <string>
 #include <utility>
 
@@ -22,15 +23,16 @@ void ErrorList::merge(const ErrorList& errorList) {
 }
 
 void ErrorList::merge(ErrorList&& errorList) {
-  errors.reserve(errors.size() + errorList.errors.size());
-  for (auto& error : errorList.errors) {
-    errors.emplace_back(std::move(error));
-  }
-
-  warnings.reserve(warnings.size() + errorList.warnings.size());
-  for (auto& warning : errorList.warnings) {
-    warnings.emplace_back(std::move(warning));
-  }
+  // A range insert grows the vector geometrically. Reserving exactly
+  // size() + n here would reallocate on every merge.
+  errors.insert(
+      errors.end(),
+      std::make_move_iterator(errorList.errors.begin()),
+      std::make_move_iterator(errorList.errors.end()));
+  warnings.insert(
+      warnings.end(),
+      std::make_move_iterator(errorList.warnings.begin()),
+      std::make_move_iterator(errorList.warnings.end()));
 }
 
 bool ErrorList::hasErrors() const noexcept { return !errors.empty(); }

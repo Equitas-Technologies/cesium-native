@@ -11,6 +11,7 @@
 #include <CesiumUtility/Assert.h>
 #include <CesiumUtility/Tracing.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -172,8 +173,9 @@ convertTriangleStripIndices(const PrimitiveIndicesView& indicesView) {
 
   int64_t numIndices = indicesView.numIndices;
   // After the first two indices, every index corresponds to a new triangle.
+  // With fewer than three indices there are no triangles.
   std::vector<T> data;
-  data.reserve(3 * size_t(numIndices - 2));
+  data.reserve(3 * size_t(std::max(numIndices - 2, int64_t(0))));
 
   int64_t triangleIndexInCurrentStrip = 0;
   for (int64_t i = 0; i < numIndices - 2; ++i) {
@@ -209,8 +211,9 @@ convertTriangleFanIndices(const PrimitiveIndicesView& indicesView) {
 
   int64_t numIndices = indicesView.numIndices;
   // After the first two indices, every index corresponds to a new triangle.
+  // With fewer than three indices there are no triangles.
   std::vector<T> data;
-  data.reserve(3 * size_t(numIndices - 2));
+  data.reserve(3 * size_t(std::max(numIndices - 2, int64_t(0))));
 
   int64_t fanStart = 0;
   for (int64_t i = 2; i < numIndices; i++) {
