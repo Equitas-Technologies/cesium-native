@@ -8,6 +8,12 @@ cesium_glob_files(CESIUM_ASYNC_PUBLIC_HEADERS include/CesiumAsync/*.h)
 cesium_glob_files(CESIUM_ASYNC_TEST_SOURCES test/*.cpp)
 cesium_glob_files(CESIUM_ASYNC_TEST_HEADERS test/*.h)
 
+if(CESIUM_DISABLE_SQLITE)
+    list(FILTER CESIUM_ASYNC_SOURCES EXCLUDE REGEX "/Sqlite(Cache|Helper)\\.cpp$")
+    list(FILTER CESIUM_ASYNC_PUBLIC_HEADERS EXCLUDE REGEX "/(SqliteCache|SqliteHelper|cesium-sqlite3)\\.h$")
+    list(FILTER CESIUM_ASYNC_TEST_SOURCES EXCLUDE REGEX "/TestDiskCache\\.cpp$")
+endif()
+
 set_target_properties(CesiumAsync
     PROPERTIES
         TEST_SOURCES "${CESIUM_ASYNC_TEST_SOURCES}"
@@ -42,9 +48,16 @@ target_link_libraries(CesiumAsync
         CesiumUtility
         spdlog::spdlog
         Async++
-    PRIVATE
-        unofficial::sqlite3::sqlite3
 )
+
+if(NOT CESIUM_DISABLE_SQLITE)
+    target_link_libraries(CesiumAsync PRIVATE unofficial::sqlite3::sqlite3)
+endif()
+
+if(NOT CESIUM_DISABLE_LMDB)
+    target_link_libraries(CesiumAsync PRIVATE unofficial::lmdb::lmdb)
+    target_compile_definitions(CesiumAsync PRIVATE CESIUM_ASYNC_LMDB)
+endif()
 
 
 if (PRIVATE_CESIUM_SQLITE)

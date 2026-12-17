@@ -1,7 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "default-features": [
-    "spz"
+    "spz",
+    "sqlite",
+    "lmdb"
   ],
   "dependencies": [
     "asyncplusplus",
@@ -24,7 +26,6 @@
     "openssl",
     "s2geometry",
     "libjpeg-turbo",
-    "sqlite3",
     "tinyxml2",
     "libwebp",
     "zlib-ng",
@@ -57,6 +58,21 @@
       "dependencies": [
         "spz",
         "zlib"
+      ]
+    },
+    "sqlite": {
+      "description": "Build CesiumAsync::SqliteCache and Cesium3DTilesSelection::DebugTileStateDatabase, which store data in SQLite",
+      "dependencies": [
+        "sqlite3"
+      ]
+    },
+    "lmdb": {
+      "description": "Give CesiumAsync::TieredCacheDatabase a disk tier stored in LMDB",
+      "dependencies": [
+        {
+          "name": "lmdb",
+          "platform": "!wasm32 & !uwp"
+        }
       ]
     }
   }

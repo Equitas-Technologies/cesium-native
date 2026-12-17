@@ -8,6 +8,11 @@ cesium_glob_files(CESIUM_3DTILES_SELECTION_PUBLIC_HEADERS include/Cesium3DTilesS
 cesium_glob_files(CESIUM_3DTILES_SELECTION_TEST_SOURCES test/*.cpp)
 cesium_glob_files(CESIUM_3DTILES_SELECTION_TEST_HEADERS test/*.h)
 
+if(CESIUM_DISABLE_SQLITE)
+    list(FILTER CESIUM_3DTILES_SELECTION_SOURCES EXCLUDE REGEX "/DebugTileStateDatabase\\.cpp$")
+    list(FILTER CESIUM_3DTILES_SELECTION_PUBLIC_HEADERS EXCLUDE REGEX "/DebugTileStateDatabase\\.h$")
+endif()
+
 set_target_properties(Cesium3DTilesSelection
     PROPERTIES
         TEST_SOURCES "${CESIUM_3DTILES_SELECTION_TEST_SOURCES}"

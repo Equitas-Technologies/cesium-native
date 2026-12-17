@@ -72,6 +72,12 @@
     "license": ["IJG", "BSD-3-Clause", "zlib"]
   },
   {
+    "name": "LMDB",
+    "url": "https://github.com/LMDB/lmdb",
+    "version": "0.9.36",
+    "license": ["OpenLDAP Public License 2.8"]
+  },
+  {
     "name": "meshoptimizer",
     "url": "https://github.com/zeux/meshoptimizer",
     "version": "1.1",

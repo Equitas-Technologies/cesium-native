@@ -35,10 +35,24 @@ option(CESIUM_DISABLE_CURL "Disable cesium-native's use of libcurl" OFF)
 option(CESIUM_DISABLE_LIBJPEG_TURBO "Disable cesium-native's use of libjpeg-turbo. JPEG images will be decoded with STB instead." OFF)
 option(CESIUM_DISABLE_SPZ "Disable decoding Gaussian splats compressed with Niantic SPZ" OFF)
 option(CESIUM_WASM64 "Enable 64-bit WebAssembly target" OFF)
+option(CESIUM_DISABLE_SQLITE "Disable cesium-native's use of SQLite, leaving out CesiumAsync::SqliteCache and Cesium3DTilesSelection::DebugTileStateDatabase" OFF)
+
+# LMDB needs memory-mapped files, which WebAssembly and UWP don't provide.
+set(CESIUM_DISABLE_LMDB_DEFAULT OFF)
+if(CESIUM_TARGET_WASM OR CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    set(CESIUM_DISABLE_LMDB_DEFAULT ON)
+endif()
+option(CESIUM_DISABLE_LMDB "Leave out the LMDB disk tier of CesiumAsync::TieredCacheDatabase, so that it keeps responses in memory only" ${CESIUM_DISABLE_LMDB_DEFAULT})
 
 set(VCPKG_MANIFEST_NO_DEFAULT_FEATURES ON)
 if(NOT CESIUM_DISABLE_SPZ)
     list(APPEND VCPKG_MANIFEST_FEATURES "spz")
+endif()
+if(NOT CESIUM_DISABLE_SQLITE)
+    list(APPEND VCPKG_MANIFEST_FEATURES "sqlite")
+endif()
+if(NOT CESIUM_DISABLE_LMDB)
+    list(APPEND VCPKG_MANIFEST_FEATURES "lmdb")
 endif()
 
 if (CESIUM_TARGET_WASM)
@@ -137,9 +151,17 @@ set(PACKAGES_PUBLIC asyncplusplus expected-lite fmt glm rapidjson spdlog stb ada
 # OpenSSL and abseil are both dependencies of s2geometry
 set(PACKAGES_PRIVATE
     abseil draco ktx[core] modp-base64 meshoptimizer openssl s2geometry
-    sqlite3 tinyxml2 libwebp zlib-ng picosha2
+    tinyxml2 libwebp zlib-ng picosha2
     earcut-hpp libmorton zstd
 )
+
+if(NOT CESIUM_DISABLE_SQLITE)
+    list(APPEND PACKAGES_PRIVATE sqlite3)
+endif()
+
+if(NOT CESIUM_DISABLE_LMDB)
+    list(APPEND PACKAGES_PRIVATE lmdb)
+endif()
 
 if(NOT CESIUM_DISABLE_SPZ)
     list(APPEND PACKAGES_PRIVATE spz zlib)
@@ -435,7 +457,12 @@ if(NOT CESIUM_DISABLE_SPZ)
     find_package(spz CONFIG REQUIRED)
 endif()
 find_package(tinyxml2 CONFIG REQUIRED)
-find_package(unofficial-sqlite3 CONFIG REQUIRED)
+if(NOT CESIUM_DISABLE_SQLITE)
+    find_package(unofficial-sqlite3 CONFIG REQUIRED)
+endif()
+if(NOT CESIUM_DISABLE_LMDB)
+    find_package(unofficial-lmdb CONFIG REQUIRED)
+endif()
 find_package(WebP CONFIG REQUIRED)
 find_package(zlib-ng CONFIG REQUIRED)
 
